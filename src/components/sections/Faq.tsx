@@ -80,7 +80,7 @@ export function Faq({
     >
       <SlantPlane />
       <div className="mx-auto grid w-full max-w-6xl gap-12 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-16">
-        <div className="lg:sticky lg:top-12 lg:self-start">
+        <div className="lg:sticky lg:top-28 lg:self-start">
           <SectionHeading
             eyebrow="FAQ"
             title="よくある質問"

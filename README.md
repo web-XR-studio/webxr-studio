@@ -4,7 +4,7 @@
 
 - **公開サイト** — 私たちについて / 会社案内 / サービス / お客様事例 / よくある質問 / お問い合わせ の6ページ（トップページは各ページの概要）
 - **配色テーマ** — ライト（既定）とダークを、ヘッダーのボタンで切り替え。選んだテーマはブラウザに保存されます
-- **見た目** — 白・黒・淡いグレーの面を斜めに切り分け、黄色の斜線をアクセントにしたモノトーンのデザイン
+- **見た目** — 白・黒・淡いグレーの面を斜めに切り分け、黄色の斜線をアクセントにしたモノトーンのデザイン。ヘッダーは画面の上端に固定され、スクロールしても常に見えます
 - **動きの演出** — 最初の画面が順に組み上がる演出、スクロールで見出しとカードが現れる演出、ページ切り替えの斜めの帯、ボタンやカードのホバー
 - **管理ダッシュボード** — すべてのコンテンツを追加・編集・削除できるパスワード保護の管理画面（`/admin`）
 
@@ -105,16 +105,17 @@ npm run dev
 
 ヘッダーの太陽 / 月のボタン（狭い画面ではメニュー内の「ライト / ダーク」）で、サイトの配色を切り替えられます。
 
-- **ライト（既定）** — 白地に黒の面と淡いグレーの斜めの面。見出しの前の斜線とヒーローの細い線だけを黄色にします。ヒーローのロゴマークと写真の帯には昼の東京の写真を使います
-- **ダーク** — 濃いグレーの地に、明るいグレーの文字。ページの見出し帯とフッターは地より暗い黒、ヒーローの右半分は境目が残るよう一段明るいグレーにします。ロゴマークと写真の帯は夜の東京です
+- **ライト（既定）** — 白地に黒の面と淡いグレーの斜めの面。見出しの前の斜線とヒーローの細い線だけを黄色にします。ヒーローの大きなロゴマークは、白と黒の面のどちらの上でも見える中間のグレー1色（`--hero-mark`）で塗ります。写真の帯には昼の東京の写真を使います
+- **ダーク** — 濃いグレーの地に、明るいグレーの文字。ページの見出し帯とフッターは地より暗い黒、ヒーローの右半分は境目が残るよう一段明るいグレーにします。ロゴマークはライトと同じグレー、写真の帯は夜の東京です
 
-選んだテーマは `localStorage` に保存され、次の訪問でも引き継がれます（以前にダークを選んだ訪問者はダークのまま）。描画前に `<head>` のスクリプトが反映するため、読み込み時にちらつきません。色は `src/app/globals.css` の `.site`（ライト）と `[data-theme="dark"] .site`（ダーク）のトークン（`--ink` / `--slant` / `--stage` / `--mark` …）で決まります。`.site` は公開サイトのレイアウトの外枠に付くクラスなので、管理画面はテーマの影響を受けません。
+選んだテーマは `localStorage` に保存され、次の訪問でも引き継がれます（以前にダークを選んだ訪問者はダークのまま）。描画前に `<head>` のスクリプトが反映するため、読み込み時にちらつきません。色は `src/app/globals.css` の `.site`（ライト）と `[data-theme="dark"] .site`（ダーク）のトークン（`--ink` / `--slant` / `--stage` / `--mark` / `--hero-mark` …）で決まります。`.site` は公開サイトのレイアウトの外枠に付くクラスなので、管理画面はテーマの影響を受けません。
 
 ### 動きの演出
 
 動きは CSS が中心で、追加のライブラリは使いません。定義は `src/app/globals.css` 末尾の「Motion」にまとめています。
 
-- **最初の画面**（`components/sections/Hero.tsx`）— 読み込み時に、黒い面が上から開き、黄色の線が斜めに降り、写真で切り抜いたロゴマークが部品ごと（左下の矢印・XR・右上の矢印）に順に現れ、最後に見出しとヘッダーが入ります。ページを下へ送ると、マークの部品が別々の量だけずれます（スクロール連動。対応していないブラウザでは止まったまま）
+- **最初の画面**（`components/sections/Hero.tsx`）— 読み込み時に、黒い面が上から開き、黄色の線が斜めに降り、グレーのロゴマークが部品ごと（左下の矢印・XR・右上の矢印）に順に現れ、最後に見出しとヘッダーが入ります。ページを下へ送ると、マークの部品が別々の量だけずれます（スクロール連動。対応していないブラウザでは止まったまま）
+- **ヘッダー**（`components/layout/Header.tsx`）— 画面の上端に固定。最上部では背景を持たずページに重なり（トップページのナビは黒い面の上なので白）、少しでも下へ送ると地の色の帯が上から降りてきて高さが詰まり、ナビが黒になります。ページ内リンクの着地点は、この帯に隠れないよう下げています（`scroll-padding-top`）。狭い画面の三本線は、メニューを開くと白くなって2本目・3本目が右へずれ、そのまま閉じるボタンになります
 - **下層ページの見出し帯**（`components/layout/PageHero.tsx`）— 黒い帯が左から滑り込み、文字と写真が続きます
 - **スクロールで現れる演出** — `data-reveal` を付けた範囲が画面の上から約7割の位置まで来ると、`components/motion/RevealObserver.tsx` が `data-shown` を付け、中の要素が現れます（一度だけ）。`rv-mark`（黄色の斜線）・`rv-en`（英字）は左から、`rv-title` / `rv-text` は少し下から、`rv-up` はカードなどを大きく下から、`rv-side` は右から。`rv-cover` は白い覆いが右へ抜けて中身を見せます。見出しの背後の斜めの面は上から開きます。リストの時間差は `lib/motion.ts` の `stagger()` で付けます。`Section` コンポーネントはそれ自体が現れる範囲で、見出しも自動で動きます
 - **ページ切り替え**（`components/motion/PageTransition.tsx`）— サイト内の別ページへのリンクを押すと、斜めの帯3本が画面を覆い、次のページを出してから右へ抜けます。同じページ内の移動・新しいタブ・外部リンクでは出ません
@@ -153,8 +154,8 @@ Vercel などにデプロイする場合は、上記の環境変数を設定し�
 
 | ファイル              | 用途                       | 撮影者                        | 出典                                                                                                                |
 | --------------------- | -------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `tokyo-night.webp`    | ヒーローのロゴマーク・写真の帯（ダーク） | Takashi Miyazaki              | [Unsplash](https://unsplash.com/photos/aerial-view-of-city-buildings-during-night-time-64ajtpEzlYc)                  |
-| `tokyo-day.webp`      | ヒーローのロゴマーク・写真の帯（ライト） | Jaison Lin                    | [Unsplash](https://unsplash.com/photos/aerial-photography-of-red-tower-surrounded-by-buildings-during-daytime-2WHTac8jVA8) |
+| `tokyo-night.webp`    | 写真の帯（ダーク）         | Takashi Miyazaki              | [Unsplash](https://unsplash.com/photos/aerial-view-of-city-buildings-during-night-time-64ajtpEzlYc)                  |
+| `tokyo-day.webp`      | 写真の帯（ライト）         | Jaison Lin                    | [Unsplash](https://unsplash.com/photos/aerial-photography-of-red-tower-surrounded-by-buildings-during-daytime-2WHTac8jVA8) |
 | `service-web.webp`    | サービス（Web制作）        | Carriza Maiquez               | [Unsplash](https://unsplash.com/photos/a-laptop-computer-sitting-on-top-of-a-wooden-desk-RTdvy9izXvw)               |
 | `service-system.webp` | サービス（システム開発）   | Christina @ wocintechchat.com | [Unsplash](https://unsplash.com/photos/woman-in-black-top-using-surface-laptop-glRqyWJgUeY)                          |
 | `service-app.webp`    | サービス（アプリ開発）     | Balázs Kétyi                  | [Unsplash](https://unsplash.com/photos/smartphone-displaying-environmental-data-dashboard-sScmok4Iq1o)              |

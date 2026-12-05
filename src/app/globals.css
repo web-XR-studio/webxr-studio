@@ -48,7 +48,7 @@
 
   /* Motion curves (see "Motion" at the end). quart: a quick start that
      settles softly — text and cards. swing: slow-fast-slow — panels and
-     the photo mark. plane: a long, gentle glide — the slanted planes. */
+     the hero mark. plane: a long, gentle glide — the slanted planes. */
   --motion-quart: cubic-bezier(0.165, 0.84, 0.44, 1);
   --motion-swing: cubic-bezier(0.79, 0.17, 0.15, 0.96);
   --motion-plane: cubic-bezier(0.475, 0.425, 0, 0.995);
@@ -69,6 +69,9 @@
   --accent-hover: #3b3b3b;
   /* The yellow of the heading slash and the hero line. */
   --mark: #f5de78;
+  /* The one colour of the big logo mark in the hero. It straddles the white
+     and the black plane, so it is a mid grey that reads on both. */
+  --hero-mark: #8c8c8c;
   /* The pale slanted plane behind section headings. */
   --slant: #f4f4f4;
   /* Black surfaces: the hero's right half, page banners, the footer. */
@@ -113,6 +116,13 @@
 /* Over-scroll past the page edge shows <body>; keep it the page colour. */
 [data-theme="dark"] body:has(.site) {
   background: #151515;
+}
+/* The header stays fixed at the top, so in-page jumps (#service on the
+   contact form, the services on /service) stop below its compact bar: the
+   bar (4.375rem at most), plus the 50px a block still waiting for its
+   scroll reveal rises right after the jump (.rv-up), plus a gap. */
+html:has(.site) {
+  scroll-padding-top: calc(4.375rem + 50px + 1rem);
 }
 
 /* `light:` / `dark:` — styles for one theme only (photo swaps, icons).
@@ -338,7 +348,7 @@ p {
 
 /* ---- 1. Opening ----------------------------------------------------------
    Home hero, in order: the black plane opens downward (0.3s), the yellow
-   line drops in along its slant (0.8s), the four parts of the photo mark
+   line drops in along its slant (0.8s), the three parts of the hero mark
    wipe in from their right edges one after another (1.0–1.3s), then the
    copy rises and drops into place and the header fades in (1.5s). */
 .op-plane {
@@ -453,7 +463,7 @@ p {
     both;
 }
 
-/* The parts of the photo mark drift apart as the page scrolls away from
+/* The parts of the hero mark drift apart as the page scrolls away from
    the hero, each by its own --drift. Scroll-driven, so browsers without
    scroll timelines simply keep the mark still. */
 @supports (animation-timeline: scroll()) {

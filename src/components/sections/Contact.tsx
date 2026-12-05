@@ -279,7 +279,8 @@ function ContactForm({
                 // 作り直して選択状態を追従させる。
                 key={preselected}
                 defaultValue={preselected}
-                className={control}
+                // #service で飛んできたとき、上のラベルも見えるように。
+                className={cn(control, "scroll-mt-10")}
               >
                 <option value="" disabled>
                   選択してください

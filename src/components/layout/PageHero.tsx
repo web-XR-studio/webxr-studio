@@ -44,7 +44,7 @@ export function PageHero({
   };
 
   return (
-    // 上の余白はヘッダー（h-20 / lg:h-[8.75rem]）の分。
+    // 上の余白は、最上部でヘッダーのロゴとナビが乗る分（ヘッダーは固定）。
     <section className="relative pt-20 lg:pt-[8.75rem]">
       {/* 黒い面。文字の左端は、下のセクションの本文の左端に揃える
           （中身の幅 72rem を画面の中央に置いたときの左端）。 */}
