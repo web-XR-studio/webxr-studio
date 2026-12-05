@@ -75,8 +75,8 @@ export function TechIcon({
 
 /**
  * A tech chip: logo (when one exists) plus the name.
- * `size="sm"` is the compact pill used inside cards; `"lg"` is the larger
- * pill of the technology marquee.
+ * `size="sm"` is the compact chip used inside cards; `"md"` is the chip of
+ * the technology list; `"lg"` is a larger variant.
  */
 export function TechChip({
   name,
@@ -88,11 +88,10 @@ export function TechChip({
   return (
     <li
       className={cn(
-        "inline-flex shrink-0 items-center rounded-full border border-line bg-card text-ink-soft",
-        size === "sm" && "gap-1.5 px-2.5 py-1 text-xs",
-        size === "md" && "gap-2 px-3 py-1.5 text-sm",
-        size === "lg" &&
-          "gap-3 px-5 py-3 text-[0.95rem] font-medium text-ink shadow-[0_4px_18px_rgb(13_16_23_/_0.05)]",
+        "inline-flex shrink-0 items-center bg-card text-ink-soft",
+        size === "sm" && "gap-1.5 border border-line px-2.5 py-1 text-xs",
+        size === "md" && "gap-2 px-3.5 py-2 text-[0.8rem] text-ink shadow-card",
+        size === "lg" && "gap-3 px-5 py-3 text-[0.95rem] font-medium text-ink shadow-card",
       )}
     >
       <TechIcon

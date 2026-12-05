@@ -1,22 +1,44 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
+import { DOMAINS } from "@/components/sections/ServiceDetail";
 import type { SiteSettings } from "@/db/schema";
 
-// Mirrors the header nav (English label + Japanese reading).
-const NAV = [
-  { href: "/", en: "HOME", label: "トップ" },
-  { href: "/about", en: "ABOUT US", label: "私たちについて" },
-  { href: "/company", en: "COMPANY", label: "会社案内" },
-  { href: "/service", en: "SERVICE", label: "サービス" },
-  { href: "/case-study", en: "CASE STUDY", label: "お客様事例" },
-  { href: "/faq", en: "FAQ", label: "よくある質問" },
-  { href: "/contact", en: "CONTACT", label: "お問い合わせ" },
+// 会社まわりのページ。英字・大文字で「|」区切りに並べる。
+const CORPORATE = [
+  { href: "/", en: "HOME" },
+  { href: "/about", en: "ABOUT US" },
+  { href: "/company", en: "COMPANY" },
+  { href: "/service", en: "SERVICE" },
+  { href: "/case-study", en: "CASE STUDY" },
+  { href: "/faq", en: "FAQ" },
+  { href: "/contact", en: "CONTACT" },
 ];
 
+/** 行の見出し（左の列）。英字の後ろに細い線を引く。 */
+function RowLabel({ children }: { children: string }) {
+  return (
+    <p
+      lang="en"
+      className="flex items-center gap-5 font-display text-[0.95rem] font-bold tracking-[0.18em] text-white"
+    >
+      {children}
+      <span aria-hidden className="h-px flex-1 bg-white/70" />
+    </p>
+  );
+}
+
+/** 「|」区切りの横並び。区切りは読み上げない。 */
+function Sep() {
+  return (
+    <span aria-hidden className="px-2 text-white/40">
+      |
+    </span>
+  );
+}
+
 /**
- * サイト共通のフッター。ステージの最も深い色（ダークはネイビー、ライトは
- * 淡い青）で締める。
+ * サイト共通のフッター。黒い面に、ロゴと会社の紹介、サービスと会社情報の
+ * リンクの行、連絡先、コピーライト、「PAGE TOP」を置く。
  *
  * メールアドレスは出さない。問い合わせはフォームへ誘導する（設定値そのもの
  * は残してあり、他の用途では使える）。
@@ -25,92 +47,144 @@ export function Footer({ settings }: { settings: SiteSettings | null }) {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="relative isolate overflow-hidden bg-stage-deep text-on-stage">
-      <div
-        aria-hidden
-        className="bg-grid pointer-events-none absolute inset-0 -z-10 opacity-60"
-      />
-      <div className="mx-auto w-full max-w-6xl px-5 pb-10 pt-20">
-        <div className="grid gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:gap-20">
-          <div>
-            <Logo
-              href={null}
-              className="text-on-stage"
-              markClassName="h-12 w-12"
-              nameClassName="text-xl"
-            />
-            <p className="jp-phrase mt-6 max-w-sm text-sm leading-[2] text-on-stage/75">
-              Web制作・システム開発・アプリ開発・AIソリューションを一気通貫で。作って終わりではなく、育て続けるITパートナーです。
-            </p>
-            {(settings?.address || settings?.phone) && (
-              <dl className="mt-8 space-y-3 text-sm">
-                {settings?.address && (
-                  <div className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-3">
-                    <dt className="font-display text-xs font-semibold leading-6 tracking-[0.2em] text-stage-accent">
-                      ADDRESS
-                    </dt>
-                    <dd className="leading-6 text-on-stage/85">
-                      {settings.address}
-                    </dd>
-                  </div>
-                )}
-                {settings?.phone && (
-                  <div className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-3">
-                    <dt className="font-display text-xs font-semibold leading-6 tracking-[0.2em] text-stage-accent">
-                      TEL
-                    </dt>
-                    <dd className="leading-6">
-                      <a
-                        href={`tel:${settings.phone.replace(/[^\d+]/g, "")}`}
-                        className="font-semibold text-on-stage underline-offset-4 hover:underline"
-                      >
-                        {settings.phone}
-                      </a>
-                    </dd>
-                  </div>
-                )}
-              </dl>
-            )}
-          </div>
-
-          <nav aria-label="サイトマップ">
-            <ul className="grid grid-cols-2 gap-x-8 gap-y-7 sm:grid-cols-3">
-              {NAV.map((item) => (
-                <li key={item.href}>
-                  <Link href={item.href} className="group inline-block">
-                    <span className="block font-display text-[0.7rem] font-semibold tracking-[0.22em] text-on-stage/60 transition-colors group-hover:text-stage-accent">
-                      {item.en}
-                    </span>
-                    <span className="mt-1 flex items-center gap-2 text-sm font-medium text-on-stage">
-                      {item.label}
-                      <ArrowRight
-                        aria-hidden
-                        strokeWidth={2.4}
-                        className="h-3.5 w-3.5 -translate-x-1 opacity-0 transition-[opacity,translate] duration-300 group-hover:translate-x-0 group-hover:opacity-100"
-                      />
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
+    // テーマに依らず黒。中の文字色も白で固定する。
+    <footer className="relative bg-[#111] px-5 text-white sm:px-8 dark:bg-black">
+      <div className="mx-auto w-full max-w-6xl pb-12 pt-16 sm:pt-20">
+        {/* ロゴと紹介文。両端に斜線を添える。 */}
+        <div className="relative flex flex-col items-center gap-6 px-6 text-center sm:flex-row sm:justify-center sm:gap-8 sm:px-14 sm:text-left">
+          <span
+            aria-hidden
+            className="absolute left-0 top-1/2 hidden h-14 w-px -translate-y-1/2 rotate-[20deg] bg-white/60 sm:block"
+          />
+          <Logo
+            href={null}
+            className="shrink-0 text-white"
+            markClassName="h-12 w-12"
+            nameClassName="font-display text-xl font-bold tracking-[0.12em]"
+          />
+          <span
+            aria-hidden
+            className="hidden h-14 w-px rotate-[20deg] bg-white/60 sm:block"
+          />
+          <p className="jp-phrase max-w-xl text-xs leading-[2.1] text-white/85">
+            株式会社WEB-XR.studioは、Web制作・システム開発・アプリ開発・AIソリューションを一気通貫でご提供するITパートナーです。作って終わりではなく、公開後の運用・改善まで伴走します。
+          </p>
+          <span
+            aria-hidden
+            className="absolute right-0 top-1/2 hidden h-14 w-px -translate-y-1/2 rotate-[20deg] bg-white/60 sm:block"
+          />
         </div>
 
-        {/* 社名を大きく敷いて締める。装飾なので読み上げない。 */}
-        <p
-          aria-hidden
-          className="mt-20 select-none whitespace-nowrap bg-gradient-to-b from-on-stage/[0.14] to-on-stage/[0.02] bg-clip-text font-display text-[min(8rem,calc((100vw_-_2.5rem)/8.9))] font-extrabold leading-none tracking-[-0.02em] text-transparent"
-        >
-          WEB-XR.studio
-        </p>
+        <div className="mt-16 space-y-12 lg:mr-16">
+          {/* サービス: 4領域と、それぞれの代表的なサービス。 */}
+          <div className="grid gap-6 lg:grid-cols-[10rem_minmax(0,1fr)] lg:gap-10">
+            <RowLabel>SERVICE</RowLabel>
+            <dl className="space-y-3 text-xs">
+              {DOMAINS.map((d) => (
+                <div
+                  key={d.slug}
+                  className="grid gap-1 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-4"
+                >
+                  <dt>
+                    <Link
+                      href={`/service#${d.slug}`}
+                      className="font-bold leading-6 text-white hover:opacity-60"
+                    >
+                      {d.formService}
+                    </Link>
+                  </dt>
+                  <dd className="leading-6 text-white/55">
+                    {d.services.slice(0, 5).map((s, i) => (
+                      <span key={s}>
+                        {i > 0 && <Sep />}
+                        {s}
+                      </span>
+                    ))}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
 
-        <div className="mt-8 flex flex-col gap-2 border-t border-on-stage/10 pt-6 text-xs text-on-stage/65 sm:flex-row sm:items-center sm:justify-between">
-          <p>© {year} WEB-XR.studio. All rights reserved.</p>
-          <p className="font-display tracking-[0.2em]">
-            WEB × SYSTEM × APP × AI
+          {/* 会社まわりのページ。 */}
+          <div className="grid gap-6 lg:grid-cols-[10rem_minmax(0,1fr)] lg:items-center lg:gap-10">
+            <RowLabel>CORPORATE</RowLabel>
+            <nav aria-label="サイトマップ">
+              <ul className="flex flex-wrap items-center gap-y-2">
+                {CORPORATE.map((item, i) => (
+                  <li key={item.href} className="flex items-center">
+                    {i > 0 && <Sep />}
+                    <Link
+                      href={item.href}
+                      lang="en"
+                      className="font-display text-[0.95rem] font-bold tracking-[0.1em] text-white hover:opacity-60"
+                    >
+                      {item.en}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          </div>
+        </div>
+
+        <div className="mt-16 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between lg:mr-16">
+          {(settings?.address || settings?.phone) && (
+            <dl className="space-y-1 text-xs text-white/70">
+              {settings?.address && (
+                <div className="flex gap-3">
+                  <dt lang="en" className="font-display tracking-[0.18em] text-white">
+                    ADDRESS
+                  </dt>
+                  <dd>{settings.address}</dd>
+                </div>
+              )}
+              {settings?.phone && (
+                <div className="flex gap-3">
+                  <dt lang="en" className="font-display tracking-[0.18em] text-white">
+                    TEL
+                  </dt>
+                  <dd>
+                    <a
+                      href={`tel:${settings.phone.replace(/[^\d+]/g, "")}`}
+                      className="hover:underline"
+                    >
+                      {settings.phone}
+                    </a>
+                  </dd>
+                </div>
+              )}
+            </dl>
+          )}
+          <p
+            lang="en"
+            className="font-display text-sm font-semibold tracking-[0.1em] text-white sm:ml-auto"
+          >
+            © {year} WEB-XR.studio. All Rights Reserved.
           </p>
         </div>
       </div>
+
+      {/* ページ先頭へ。縦書きの「PAGE TOP」と、上へ伸びる細い矢印。 */}
+      <a
+        href="#top"
+        lang="en"
+        className="absolute bottom-12 right-5 hidden flex-col items-center gap-3 text-white hover:opacity-60 sm:right-8 lg:flex"
+      >
+        <svg
+          aria-hidden
+          viewBox="0 0 8 46"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={1}
+          className="h-[2.875rem] w-2"
+        >
+          <path d="M.5 46V1L7 8" />
+        </svg>
+        <span className="text-vertical font-display text-xs font-bold tracking-[0.25em]">
+          PAGE TOP
+        </span>
+      </a>
     </footer>
   );
 }

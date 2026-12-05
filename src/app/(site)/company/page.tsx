@@ -42,41 +42,35 @@ export default async function CompanyPage() {
         align="center"
         eyebrow="PHILOSOPHY"
         title="企業理念"
-        backdrop={
-          <>
-            <div className="bg-grid absolute inset-0" />
-            <div className="aurora aurora-blue -left-[10%] -top-[30%] h-[40rem] w-[40rem]" />
-            <div className="aurora aurora-violet -bottom-[40%] -right-[10%] h-[40rem] w-[40rem]" />
-          </>
-        }
       >
         <div className="mx-auto grid max-w-5xl gap-6 text-left md:grid-cols-2">
-          <div
-            data-reveal
-            className="rounded-3xl border border-on-stage/10 bg-stage-card p-8 backdrop-blur-sm sm:p-12 light:border-line light:shadow-[0_12px_40px_rgb(0_45_120_/_0.07)]"
-          >
-            <p className="font-display text-sm font-semibold tracking-[0.26em] text-stage-accent">
+          <div className="border border-on-stage/20 p-8 sm:p-12">
+            <p
+              lang="en"
+              className="font-display text-xl font-bold tracking-[0.2em] text-mark"
+            >
               VISION
             </p>
-            <h3 className="mt-2 text-base font-bold text-on-stage/80">ビジョン</h3>
-            <p className="mt-6 text-xl font-black leading-[1.75] sm:text-2xl">
+            <h3 className="mt-2 text-sm font-bold tracking-[0.1em] text-on-stage/80">
+              ビジョン
+            </h3>
+            <p className="mt-6 text-lg font-bold leading-[1.9] tracking-[0.08em] sm:text-xl">
               {VISION}
             </p>
           </div>
 
           {company?.mission && (
-            <div
-              data-reveal
-              style={{ "--reveal-delay": "120ms" } as React.CSSProperties}
-              className="rounded-3xl border border-on-stage/10 bg-stage-card p-8 backdrop-blur-sm sm:p-12 light:border-line light:shadow-[0_12px_40px_rgb(0_45_120_/_0.07)]"
-            >
-              <p className="font-display text-sm font-semibold tracking-[0.26em] text-stage-accent">
+            <div className="border border-on-stage/20 p-8 sm:p-12">
+              <p
+                lang="en"
+                className="font-display text-xl font-bold tracking-[0.2em] text-mark"
+              >
                 MISSION
               </p>
-              <h3 className="mt-2 text-base font-bold text-on-stage/80">
+              <h3 className="mt-2 text-sm font-bold tracking-[0.1em] text-on-stage/80">
                 ミッション
               </h3>
-              <p className="mt-6 whitespace-pre-line text-xl font-black leading-[1.75] sm:text-2xl">
+              <p className="mt-6 whitespace-pre-line text-lg font-bold leading-[1.9] tracking-[0.08em] sm:text-xl">
                 {company.mission}
               </p>
             </div>

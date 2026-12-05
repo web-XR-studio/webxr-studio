@@ -2,17 +2,9 @@
 
 import { Suspense, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import {
-  ArrowRight,
-  CloudUpload,
-  Headset,
-  Presentation,
-  Send,
-  type LucideIcon,
-} from "lucide-react";
+import { CloudUpload } from "lucide-react";
 import { Section } from "@/components/ui/Section";
-import { Button } from "@/components/ui/Button";
-import { Input, FieldGroup } from "@/components/ui/Field";
+import { LineArrow } from "@/components/ui/SectionLink";
 import { cn } from "@/lib/utils";
 
 type Status = "idle" | "sending" | "success" | "error";
@@ -30,11 +22,38 @@ const SERVICES = [
 const MAX_FILE_BYTES = 50 * 1024 * 1024;
 
 /** 送信してからの流れ。フォームの上に置き、送った後に何が起きるかを示す。 */
-const FLOW: { title: string; body: string; Icon: LucideIcon }[] = [
-  { title: "フォームを送信", body: "必要事項をご入力のうえ、送信してください。", Icon: Send },
-  { title: "担当者よりご連絡", body: "内容を確認し、担当者より折り返しご連絡いたします。", Icon: Headset },
-  { title: "ヒアリング・ご提案", body: "ご要望を詳しく伺い、進め方とお見積もりをご提案します。", Icon: Presentation },
+const FLOW: { title: string; body: string }[] = [
+  { title: "フォームを送信", body: "必要事項をご入力のうえ、送信してください。" },
+  { title: "担当者よりご連絡", body: "内容を確認し、担当者より折り返しご連絡いたします。" },
+  { title: "ヒアリング・ご提案", body: "ご要望を詳しく伺い、進め方とお見積もりをご提案します。" },
 ];
+
+/** 入力欄の見た目。角を丸めず、細い枠線とフォーカスの黒い線だけで示す。 */
+const control =
+  "w-full border border-line bg-background px-4 py-3 text-sm text-ink placeholder:text-muted/70 focus:border-ink focus:outline-none focus:ring-1 focus:ring-ink";
+
+/** ラベルと入力欄の組。 */
+function Field({
+  label,
+  htmlFor,
+  children,
+}: {
+  label: string;
+  htmlFor?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div>
+      <label
+        htmlFor={htmlFor}
+        className="mb-2 block text-xs font-bold tracking-[0.1em] text-ink"
+      >
+        {label}
+      </label>
+      {children}
+    </div>
+  );
+}
 
 /**
  * useSearchParams はプリレンダリング時に Suspense 境界を必要とするため、
@@ -79,17 +98,9 @@ function ContactForm({
   // 添付についての指摘。フォーム全体のエラーとは分けて、添付欄の
   // 直下に出す。
   const [fileError, setFileError] = useState("");
-  // 閉じる操作の最中。縮小を見せてから消したいので、状態を分けている。
-  const [closing, setClosing] = useState(false);
-
-  /** 完了モーダルを畳む。縮む様子を見せてから状態を戻す。 */
+  /** 完了モーダルを閉じる。 */
   function closeSuccess() {
-    setClosing(true);
-    // アニメーションの長さ（0.18s）に合わせる。先に消すと縮みが見えない。
-    setTimeout(() => {
-      setClosing(false);
-      setStatus("idle");
-    }, 180);
+    setStatus("idle");
   }
   const editorRef = useRef<HTMLDivElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
@@ -166,10 +177,8 @@ function ContactForm({
     <Section
       id="contact"
       align="center"
-      // 背景を一段沈ませ、白いフォームを手前に立たせる。地の白に白い
-      // 枠を置くと、どこからが入力欄なのか分かりにくかった。
-      tone="muted"
-      eyebrow={showHeader ? "Contact" : undefined}
+      plane="left"
+      eyebrow={showHeader ? "CONTACT" : undefined}
       title={showHeader ? "お問い合わせ" : undefined}
       description={
         showHeader
@@ -178,29 +187,27 @@ function ContactForm({
       }
     >
       <div className="mx-auto max-w-3xl text-left">
-        <p className="jp-phrase text-base leading-[2] text-ink-soft sm:text-lg">
+        <p className="jp-phrase text-sm leading-[2.1] text-ink-soft">
           プロジェクトのご相談、技術的なお悩み、既存システムの改善など、どんな内容でもお気軽にどうぞ。担当者より折り返しご連絡いたします。
         </p>
 
         {/* お問い合わせの流れ。 */}
-        <ol className="mt-10 grid gap-3 sm:grid-cols-3">
+        <ol className="mt-10 grid gap-4 sm:grid-cols-3">
           {FLOW.map((f, i) => (
-            <li
-              key={f.title}
-              className="relative rounded-2xl border border-line bg-card p-5"
-            >
-              <div className="flex items-center justify-between gap-3">
-                <p className="font-display text-[0.65rem] font-semibold tracking-[0.22em] text-accent-ink">
-                  STEP {String(i + 1).padStart(2, "0")}
-                </p>
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent/10 text-accent-ink">
-                  <f.Icon aria-hidden strokeWidth={1.8} className="h-[1.15rem] w-[1.15rem]" />
+            <li key={f.title} className="bg-card px-6 py-6 shadow-card">
+              <p
+                lang="en"
+                className="flex items-baseline gap-2 font-display font-bold text-ink"
+              >
+                <span className="text-xs tracking-[0.22em] text-muted">STEP</span>
+                <span className="text-2xl leading-none tracking-[0.06em]">
+                  {String(i + 1).padStart(2, "0")}
                 </span>
-              </div>
-              <p className="mt-1.5 text-base font-bold text-ink">{f.title}</p>
-              <p className="mt-1.5 text-xs leading-relaxed text-ink-soft sm:text-[0.8rem]">
-                {f.body}
               </p>
+              <p className="mt-3 text-sm font-bold tracking-[0.06em] text-ink">
+                {f.title}
+              </p>
+              <p className="mt-2 text-xs leading-[1.9] text-ink-soft">{f.body}</p>
             </li>
           ))}
         </ol>
@@ -208,52 +215,56 @@ function ContactForm({
         <form
           ref={formRef}
           onSubmit={onSubmit}
-          className="mt-10 rounded-2xl border border-line bg-card p-6 shadow-[0_8px_30px_rgb(13,16,23,0.08)] sm:p-10"
+          className="mt-10 bg-card p-6 shadow-card sm:p-12"
         >
           <fieldset className="space-y-6 border-0 p-0">
             <div className="grid gap-6 sm:grid-cols-2">
-              <FieldGroup label="お名前（必須）" htmlFor="name">
-                <Input
+              <Field label="お名前（必須）" htmlFor="name">
+                <input
                   id="name"
                   name="name"
                   required
                   placeholder="山田 太郎"
                   autoComplete="name"
+                  className={control}
                 />
-              </FieldGroup>
-              <FieldGroup label="会社名" htmlFor="company">
-                <Input
+              </Field>
+              <Field label="会社名" htmlFor="company">
+                <input
                   id="company"
                   name="company"
                   placeholder="株式会社サンプル"
                   autoComplete="organization"
+                  className={control}
                 />
-              </FieldGroup>
+              </Field>
             </div>
 
             <div className="grid gap-6 sm:grid-cols-2">
-              <FieldGroup label="メールアドレス（必須）" htmlFor="email">
-                <Input
+              <Field label="メールアドレス（必須）" htmlFor="email">
+                <input
                   id="email"
                   name="email"
                   type="email"
                   required
                   placeholder="you@example.com"
                   autoComplete="email"
+                  className={control}
                 />
-              </FieldGroup>
-              <FieldGroup label="電話番号" htmlFor="phone">
-                <Input
+              </Field>
+              <Field label="電話番号" htmlFor="phone">
+                <input
                   id="phone"
                   name="phone"
                   type="tel"
                   placeholder="03-1234-5678"
                   autoComplete="tel"
+                  className={control}
                 />
-              </FieldGroup>
+              </Field>
             </div>
 
-            <FieldGroup label="対応サービス（必須）" htmlFor="service">
+            <Field label="対応サービス（必須）" htmlFor="service">
               <select
                 id="service"
                 name="service"
@@ -262,7 +273,7 @@ function ContactForm({
                 // 作り直して選択状態を追従させる。
                 key={preselected}
                 defaultValue={preselected}
-                className="w-full rounded-xl border border-line bg-card px-4 py-2.5 text-sm text-ink transition-colors focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25"
+                className={control}
               >
                 <option value="" disabled>
                   選択してください
@@ -273,12 +284,12 @@ function ContactForm({
                   </option>
                 ))}
               </select>
-            </FieldGroup>
+            </Field>
 
             <div>
               <label
                 htmlFor="message-editor"
-                className="mb-2 block text-sm font-medium text-ink"
+                className="mb-2 block text-xs font-bold tracking-[0.1em] text-ink"
               >
                 内容（必須・10文字以上）
               </label>
@@ -313,16 +324,19 @@ function ContactForm({
                   const text = e.clipboardData.getData("text/plain");
                   document.execCommand("insertText", false, text);
                 }}
-                // 角丸と枠線・フォーカス表現は他の入力欄（ui/Field.tsx の
-                // control）に合わせる。高さと行間だけ本文向けに広げている。
-                className="min-h-56 w-full overflow-y-auto rounded-xl border border-line bg-card px-4 py-3 text-sm leading-relaxed text-ink transition-colors focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25 [&:empty]:before:text-muted/70 [&:empty]:before:content-['ご相談内容をご記入ください。']"
+                // 枠線・フォーカス表現は他の入力欄（control）に合わせる。
+                // 高さと行間だけ本文向けに広げている。
+                className={cn(
+                  control,
+                  "min-h-56 overflow-y-auto leading-relaxed [&:empty]:before:text-muted/70 [&:empty]:before:content-['ご相談内容をご記入ください。']",
+                )}
               />
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-medium text-ink">
+              <p className="mb-2 block text-xs font-bold tracking-[0.1em] text-ink">
                 添付ファイル
-              </label>
+              </p>
               {/* 枠ごと落とせるようにする。仕様書やスクリーンショットを
                   そのまま渡せるほうが、相談の往復が減る。 */}
               <label
@@ -337,10 +351,10 @@ function ContactForm({
                   onPickFile(e.dataTransfer.files?.[0]);
                 }}
                 className={cn(
-                  "flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed px-4 py-8 text-center transition-colors",
+                  "flex cursor-pointer flex-col items-center justify-center border border-dashed px-4 py-8 text-center",
                   dragOver
-                    ? "border-accent bg-accent/5"
-                    : "border-line bg-card hover:border-accent/60",
+                    ? "border-ink bg-surface"
+                    : "border-line bg-background hover:border-ink",
                 )}
               >
                 {file ? (
@@ -375,7 +389,7 @@ function ContactForm({
               {fileError && (
                 <p
                   role="alert"
-                  className="mt-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700"
+                  className="mt-2 border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700"
                 >
                   {fileError}
                 </p>
@@ -397,7 +411,7 @@ function ContactForm({
             {/* 送信できたことはモーダルで伝えるので、ここには出さない。
                 失敗だけを入力欄のそばに残す。 */}
             {error && (
-              <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3.5 text-sm font-medium text-red-700">
+              <p className="border border-red-200 bg-red-50 px-4 py-3.5 text-sm font-medium text-red-700">
                 {error}
               </p>
             )}
@@ -405,28 +419,15 @@ function ContactForm({
             {/* 入力の終わりに置き、右へ寄せる。読み進めた先に次の動作が
                 あるほうが迷わない。 */}
             <div className="flex justify-end border-t border-line pt-6">
-              <Button
+              {/* サイト共通の黒い四角のボタン（BoxLink）と同じ見た目。 */}
+              <button
                 type="submit"
-                size="lg"
                 disabled={status === "sending"}
-                className={cn(
-                  "w-full gap-2 rounded-xl px-8 shadow-lg shadow-accent/20 transition-transform sm:w-auto sm:min-w-52",
-                  status !== "sending" && "hover:-translate-y-0.5",
-                )}
+                className="inline-flex min-h-[3.25rem] w-full items-center justify-between gap-6 bg-btn px-6 py-3 text-sm font-bold tracking-[0.2em] text-on-btn shadow-btn hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink disabled:pointer-events-none disabled:opacity-50 sm:w-auto sm:min-w-[13rem]"
               >
-                {status === "sending" ? (
-                  "送信中..."
-                ) : (
-                  <>
-                    送信する
-                    <ArrowRight
-                      aria-hidden
-                      strokeWidth={2.5}
-                      className="h-4 w-4 shrink-0"
-                    />
-                  </>
-                )}
-              </Button>
+                {status === "sending" ? "送信中..." : "送信する"}
+                <LineArrow />
+              </button>
             </div>
           </fieldset>
         </form>
@@ -439,36 +440,26 @@ function ContactForm({
           role="dialog"
           aria-modal="true"
           aria-label="送信完了"
-          className={cn(
-            "fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-5 backdrop-blur-sm",
-            closing ? "modal-overlay-out" : "modal-overlay",
-          )}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-5"
           onClick={(e) => {
             if (e.target === e.currentTarget) closeSuccess();
           }}
         >
-          <div
-            className={cn(
-              "w-full max-w-sm rounded-2xl bg-card p-8 text-center shadow-2xl",
-              // 閉じるときは縮めてから消す。開くときは modal-panel の拡大。
-              closing ? "modal-panel-out" : "modal-panel",
-            )}
-          >
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-accent/10">
+          <div className="w-full max-w-sm bg-card p-8 text-center shadow-card">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center bg-mark">
               <svg
                 viewBox="0 0 24 24"
                 aria-hidden
-                className="check-draw h-8 w-8 text-accent"
+                className="h-8 w-8 text-[#111]"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth={3}
-                strokeLinecap="round"
-                strokeLinejoin="round"
+                strokeWidth={2.5}
+                strokeLinecap="square"
               >
                 <path d="M5 13l4 4L19 7" />
               </svg>
             </div>
-            <p className="mt-5 text-lg font-bold text-ink">送信しました</p>
+            <p className="mt-5 text-lg font-bold tracking-[0.1em] text-ink">送信しました</p>
             <p className="mt-2 text-sm leading-relaxed text-ink-soft">
               お問い合わせありがとうございます。
               <br />
@@ -477,7 +468,7 @@ function ContactForm({
             <button
               type="button"
               onClick={closeSuccess}
-              className="mt-6 w-full rounded-xl bg-accent px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/40"
+              className="mt-6 w-full bg-btn px-6 py-3 text-sm font-bold tracking-[0.2em] text-on-btn hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
             >
               閉じる
             </button>

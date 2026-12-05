@@ -1,10 +1,8 @@
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
-import { Section, SectionHeading } from "@/components/ui/Section";
+import { Section, SectionHeading, SlantPlane } from "@/components/ui/Section";
 import { getSiteSettings } from "@/lib/content";
-import { SectionLink } from "@/components/ui/SectionLink";
-import { revealDelay } from "@/lib/reveal";
-import { cn } from "@/lib/utils";
+import { BoxLink } from "@/components/ui/SectionLink";
 
 /**
  * 会社概要の表。トップページと /company が共有する。
@@ -12,6 +10,9 @@ import { cn } from "@/lib/utils";
  * 登記事項に絞った内容で、メールアドレスと実績年数は出さない — 前者は
  * 問い合わせページ、後者は他セクションがそれぞれ担っており、登記情報の表に
  * 混在させない。
+ *
+ * 表は白い大きなカードに入れ、各行はラベルの上に濃い線、値の上に淡い線を
+ * 引く。
  */
 
 // 国税庁 法人番号公表サイトの登記情報。DB に対応する項目がなく、変更も
@@ -27,9 +28,12 @@ const REGISTRY = {
 /** 新しいタブで開くことを示すアイコン。説明は隣の sr-only テキストが担う。 */
 function ExternalIcon() {
   return (
-    <ArrowUpRight aria-hidden strokeWidth={2.4} className="h-4 w-4 shrink-0" />
+    <ArrowUpRight aria-hidden strokeWidth={2} className="h-3.5 w-3.5 shrink-0" />
   );
 }
+
+const linkClass =
+  "inline-flex items-center gap-1 text-ink underline underline-offset-4 hover:no-underline";
 
 export async function CompanyProfile({
   /** 住所の下に地図を出すか。 */
@@ -38,7 +42,6 @@ export async function CompanyProfile({
   eyebrow = "PROFILE",
   title = "会社概要",
   description,
-  tone = "default",
   /**
    * /company への導線と、見出し・写真を左に置く2段組。トップページでのみ
    * 使う（/company では表を主役にして1段で見せる）。
@@ -49,7 +52,6 @@ export async function CompanyProfile({
   eyebrow?: string;
   title?: string;
   description?: string;
-  tone?: "default" | "muted";
   showPageLink?: boolean;
 } = {}) {
   const settings = await getSiteSettings();
@@ -78,33 +80,24 @@ export async function CompanyProfile({
 
   const table =
     rows.length > 0 ? (
-      <dl className="overflow-hidden rounded-3xl border border-line bg-card">
-        {rows.map((r, i) => (
+      <dl className="text-[0.8rem] sm:text-sm">
+        {rows.map((r) => (
           <div
             key={r.label}
-            data-reveal
-            style={revealDelay(i, 70)}
             // ラベル列は最長「社名（フリガナ）」(8文字) に合わせた幅。
-            className={cn(
-              "grid gap-1.5 px-6 py-5 text-left sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-8 sm:px-9 sm:py-6",
-              i > 0 && "border-t border-line",
-            )}
+            className="grid sm:grid-cols-[9.5rem_minmax(0,1fr)] sm:gap-8"
           >
-            <dt className="flex items-center gap-2.5 text-sm font-bold text-ink sm:items-start sm:pt-0.5">
-              <span
-                aria-hidden
-                className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent sm:mt-[0.45rem]"
-              />
+            <dt className="border-t border-ink pt-5 font-bold leading-[2] text-ink sm:pb-5">
               {r.label}
             </dt>
-            <dd className="text-base leading-relaxed text-ink-soft">
+            <dd className="pb-5 pt-1 leading-[2] text-ink-soft sm:border-t sm:border-line sm:pt-5">
               {r.map ? (
                 <>
                   {/* 住所テキストの下に地図を置く。住所は DB の値をそのまま
                       クエリに使うので、管理画面で住所を変えれば地図も追随
                       する。API キー不要の埋め込み。 */}
                   <p>{r.value}</p>
-                  <div className="mt-4 aspect-[16/9] w-full overflow-hidden rounded-2xl border border-line bg-surface">
+                  <div className="mt-4 aspect-[16/9] w-full border border-line bg-surface">
                     <iframe
                       src={`https://maps.google.com/maps?q=${encodeURIComponent(
                         r.value,
@@ -121,7 +114,7 @@ export async function CompanyProfile({
                     )}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-accent-ink underline-offset-4 hover:underline"
+                    className={`mt-3 ${linkClass}`}
                   >
                     Google マップで開く
                     <ExternalIcon />
@@ -133,7 +126,7 @@ export async function CompanyProfile({
                   href={r.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 font-semibold text-accent-ink underline-offset-4 hover:underline"
+                  className={linkClass}
                 >
                   {r.value}
                   <ExternalIcon />
@@ -154,57 +147,65 @@ export async function CompanyProfile({
       </p>
     );
 
-  // /company: 表を主役に、中央の1段で見せる。
+  const card = (
+    <div className="bg-card px-6 pb-12 pt-8 shadow-card sm:px-12 sm:pb-14 sm:pt-12">
+      {table}
+    </div>
+  );
+
+  // /company: 表を主役に、1段で見せる。
   if (!showPageLink) {
     return (
       <Section
         id="profile"
-        tone={tone}
+        plane="left"
         eyebrow={eyebrow}
         title={title}
         description={description}
       >
-        <div className="mx-auto max-w-4xl">{table}</div>
+        {card}
       </Section>
     );
   }
 
-  // トップページ: 左に見出しと写真、右に表。
+  // トップページ: 左に見出しと写真、右に表。表のカードの下端にボタンを
+  // またがせる。
   return (
-    <Section id="profile" tone={tone}>
-      <div className="grid gap-12 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.3fr)] lg:gap-16">
+    <section
+      id="profile"
+      className="relative isolate scroll-mt-6 overflow-hidden px-5 py-24 sm:px-8 sm:py-32"
+    >
+      <SlantPlane />
+      <div className="mx-auto grid w-full max-w-6xl gap-12 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-16">
         <div>
           <SectionHeading
             eyebrow={eyebrow}
             title={title}
             description={description}
           />
-          {/* 本社ビルの写真ではなく、オフィス街のイメージ。幕が左から開く。 */}
-          <div
-            data-reveal="mask"
-            className="relative mt-10 hidden aspect-[4/5] overflow-hidden rounded-3xl lg:block"
-          >
+          {/* 本社ビルの写真ではなく、オフィス街のイメージ。右端を斜めに切る。 */}
+          <div className="relative mt-12 hidden aspect-[4/5] cut-r lg:block">
             <Image
               src="/about/fv-company.webp"
               alt=""
-              aria-hidden
               fill
               // 横長の写真を縦長の枠で切り抜くため、枠の幅ではなく
               // 「枠の高さ × 写真の横縦比」ぶんの解像度が要る。
-              sizes="(min-width: 1024px) 90rem, 1px"
-              className="reveal-zoom object-cover object-[58%_50%]"
-            />
-            <div
-              aria-hidden
-              className="absolute inset-0 bg-gradient-to-t from-navy-900/50 via-transparent to-transparent"
+              sizes="(min-width: 1024px) 60rem, 1px"
+              className="object-cover object-[58%_50%]"
             />
           </div>
         </div>
         <div>
-          {table}
-          <SectionLink href="/company">会社案内を詳しく見る</SectionLink>
+          {card}
+          <div className="relative -mt-[1.625rem] flex justify-center">
+            <BoxLink href="/company">
+              VIEW MORE
+              <span className="sr-only">：会社案内を詳しく見る</span>
+            </BoxLink>
+          </div>
         </div>
       </div>
-    </Section>
+    </section>
   );
 }

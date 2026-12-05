@@ -22,10 +22,9 @@ export const dynamic = "force-dynamic";
  *
  * ヒーローの直後に取引先の帯、「私たちについて」の後に写真の帯を挟む。
  *
- * 背景は ステージ（ヒーロー）→ 白 / 淡い青の交互 → 写真の帯 → … →
- * ステージ（強み）→ … → ステージ（問い合わせ帯）→ 最も深いステージ
- * （フッター）と切り替え、ページ全体に緩急をつけている。ステージの色は
- * 配色テーマで変わる（ライトは白と淡い青、ダークはネイビー）。
+ * 背景は白を基調に、見出しの背後の淡い斜めの面を左右交互に敷き、
+ * 「選ばれる理由」だけを黒い面にして山場をつくる。最後はぼかした写真の
+ * 帯（問い合わせ）から黒いフッターへ。
  */
 export default async function HomePage() {
   const [company, portfolio, faqs] = await Promise.all([
@@ -36,9 +35,7 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* 相談の入口（お問い合わせ）とサービス一覧への導線はヒーローの2つのボタン。
-          右端のカードには事例の先頭2件を出す。 */}
-      <Hero company={company} pickups={portfolio} />
+      <Hero company={company} />
       <Clients items={portfolio} />
       <About variant="summary" />
       <PhotoBand />
@@ -47,24 +44,23 @@ export default async function HomePage() {
         eyebrow="COMPANY"
         title="会社案内"
         description="会社概要と沿革、私たちが大切にしている考え方をご紹介します。"
-        tone="muted"
         showPageLink
       />
       <Services />
       <Strengths />
       <Process />
       <TechStack />
-      {/* 件数が増えても縦に伸びないよう、全件を1枚ずつ送って見せる。 */}
+      {/* 管理画面の並び順で先頭の6件。全件は /case-study に置く。 */}
       <CaseStudies
         items={portfolio}
-        carousel
+        limit={6}
         showStack={false}
         eyebrow="CASE STUDY"
         title="お客様事例"
         description="課題の整理からデザイン、開発、その後の運用まで。お客様と伴走して形にしたプロジェクトと、いただいた声をご紹介します。"
         pageLink
       />
-      <Faq faqs={faqs} tone="muted" />
+      <Faq faqs={faqs} />
     </>
   );
 }

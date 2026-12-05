@@ -1,17 +1,15 @@
+import Image from "next/image";
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
 import { SITE_URL } from "@/lib/site";
 
 type Crumb = { label: string; href: string };
 
 /**
- * Banner for the standalone tab pages. Mirrors the top page's stage field so
- * the fixed header (which is transparent while over `.hero-bg`) stays
- * legible, and gives each page a bilingual title in the site's nav idiom.
+ * 下層ページの冒頭。ヘッダーの下に、左端から伸びる黒い面（右端は斜めに
+ * 切る）を置き、大きな英字・日本語の見出し（h1）・パンくずを載せる。写真は
+ * 右寄せで、左端を斜めに切り、黒い面の右下に重ねる。
  *
- * 写真は右側に敷き、文字の乗る左側はステージの色で覆う。ダークテーマでは
- * ネイビーに溶かした単色調、ライトテーマでは写真の色のまま見せる。下端に
- * パンくずを置き、同じ内容を構造化データ（BreadcrumbList）でも出す。
+ * パンくずは同じ内容を構造化データ（BreadcrumbList）でも出す。
  */
 export function PageHero({
   en,
@@ -24,7 +22,7 @@ export function PageHero({
   en: string;
   title: string;
   description?: string;
-  /** Optional photo behind the stage field. */
+  /** 右下に重ねる写真（public 配下のパス）。 */
   image?: string;
   /** パンくずの中間の階層。HOME と現在のページは自動で付く。 */
   trail?: Crumb[];
@@ -43,94 +41,71 @@ export function PageHero({
   };
 
   return (
-    // `hero-bg` is the shared stage field. The header keys its transparent
-    // state off this class, so every inner page must carry it.
-    <section className="hero-bg relative isolate overflow-hidden text-on-stage">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
-      >
-        {/* トップのヒーローと同じ、斜めに切った面（写真より奥に敷く）。 */}
-        <div className="hero-plane hero-plane--l" />
-        {image && (
-          <>
-            {/* ダーク: 写真の明るさだけを拾ってネイビーに染める（luminosity）。
-                ライト: 写真の色のまま。どちらも左から右へ溶かし込み、文字の
-                背後はステージの色で覆う。 */}
-            <div className="absolute inset-0 overflow-hidden [mask-image:linear-gradient(180deg,transparent,#000_30%)] lg:left-[30%] lg:[mask-image:linear-gradient(90deg,transparent,#000_45%)]">
-              {/* スクロールに合わせて写真をゆっくり沈める（視差）。動くぶん
-                  だけ上下に大きくしておく。 */}
-              <div
-                data-parallax="8"
-                style={{ backgroundImage: `url(${image})` }}
-                className="absolute inset-x-0 -inset-y-[10%] bg-cover bg-center opacity-45 mix-blend-luminosity light:opacity-95 light:mix-blend-normal"
-              />
-            </div>
-            <div className="absolute inset-0 bg-gradient-to-t from-field via-field/70 to-field/20 lg:bg-gradient-to-r lg:from-field lg:via-field/75 lg:to-transparent" />
-          </>
-        )}
-        <div className="bg-grid absolute inset-0 opacity-60" />
-        {/* 下を走る帯。 */}
-        <div className="hero-stripe !bottom-[3.4rem] !h-[5px] !w-[36vw]" />
-      </div>
-
-      {/* The top padding clears the fixed header (h-24 = 96px). */}
-      <div className="mx-auto flex min-h-[24rem] w-full max-w-[74.5rem] flex-col justify-end px-5 pb-14 pt-36 sm:min-h-[30rem] sm:pb-16 sm:pt-44">
-        {/* 英字は色の帯が左から覆って右へ抜けると現れる。 */}
-        <p
-          aria-hidden
-          className="break-words font-display text-[2.8rem] font-medium uppercase leading-[1.05] tracking-[0.05em] sm:text-7xl lg:text-[5.75rem]"
-        >
-          <span
-            className="hero-block"
-            style={{ "--d": "120ms" } as React.CSSProperties}
-          >
-            <span>{en}</span>
-          </span>
-        </p>
-        <h1
-          className="hero-fade mt-5 flex items-center gap-3 text-lg font-bold tracking-[0.12em] text-stage-accent sm:text-xl"
-          style={{ "--d": "520ms" } as React.CSSProperties}
-        >
-          <span aria-hidden className="h-px w-10 shrink-0 bg-current" />
-          {title}
-        </h1>
-        {description && (
+    // 上の余白はヘッダー（h-20 / lg:h-[8.75rem]）の分。
+    <section className="relative pt-20 lg:pt-[8.75rem]">
+      {/* 黒い面。文字の左端は、下のセクションの本文の左端に揃える
+          （中身の幅 72rem を画面の中央に置いたときの左端）。 */}
+      <div className="banner-black relative bg-stage text-on-stage md:w-[78%] lg:w-[76%]">
+        <div className="flex min-h-[17rem] flex-col px-5 pb-8 pt-14 sm:px-8 sm:pt-20 md:min-h-[20.5rem] md:pr-[12%] md:pl-[max(2rem,calc((100vw-72rem)/2))]">
           <p
-            className="hero-fade mt-5 max-w-2xl text-base leading-[1.95] text-on-stage/80 sm:text-lg"
-            style={{ "--d": "320ms" } as React.CSSProperties}
+            lang="en"
+            aria-hidden
+            className="break-words font-display text-[2.75rem] font-bold uppercase leading-none tracking-[0.13em] sm:text-[3.75rem]"
           >
-            {description}
+            {en}
           </p>
-        )}
+          <h1 className="mt-6 text-sm font-medium tracking-[0.12em] sm:text-[0.95rem]">
+            {title}
+          </h1>
+          {description && (
+            <p className="mt-5 max-w-xl text-sm leading-[2] text-on-stage/75">
+              {description}
+            </p>
+          )}
+
+          <nav aria-label="パンくずリスト" className="mt-auto pt-12">
+            <ol className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs tracking-[0.08em] text-on-stage/55">
+              <li>
+                <Link
+                  href="/"
+                  lang="en"
+                  className="font-display text-[0.8rem] tracking-[0.12em] hover:text-on-stage"
+                >
+                  HOME
+                </Link>
+              </li>
+              {trail.map((c) => (
+                <li key={c.href} className="flex items-center gap-3">
+                  <Sep />
+                  <Link href={c.href} className="hover:text-on-stage">
+                    {c.label}
+                  </Link>
+                </li>
+              ))}
+              <li className="flex min-w-0 items-center gap-3">
+                <Sep />
+                <span aria-current="page" className="truncate text-on-stage/80">
+                  {last}
+                </span>
+              </li>
+            </ol>
+          </nav>
+        </div>
       </div>
 
-      <nav aria-label="パンくずリスト" className="relative border-t border-on-stage/10">
-        <ol className="mx-auto flex w-full max-w-[74.5rem] flex-wrap items-center gap-x-3 gap-y-1 px-5 py-4 text-xs text-on-stage/70 sm:text-[0.8rem]">
-          <li>
-            <Link
-              href="/"
-              className="font-display font-semibold tracking-[0.12em] transition-colors hover:text-on-stage"
-            >
-              HOME
-            </Link>
-          </li>
-          {trail.map((c) => (
-            <li key={c.href} className="flex items-center gap-3">
-              <Sep />
-              <Link href={c.href} className="transition-colors hover:text-on-stage">
-                {c.label}
-              </Link>
-            </li>
-          ))}
-          <li className="flex min-w-0 items-center gap-3">
-            <Sep />
-            <span aria-current="page" className="truncate text-on-stage">
-              {last}
-            </span>
-          </li>
-        </ol>
-      </nav>
+      {image && (
+        // 黒い面の右下に重ねる写真。左端を斜めに切る。
+        <div className="relative z-10 -mt-8 ml-auto aspect-[16/9] w-[88%] [clip-path:polygon(12%_0,100%_0,100%_100%,0_100%)] md:-mt-[9.5rem] md:aspect-auto md:h-[16.25rem] md:w-[50%] md:[clip-path:polygon(10%_0,100%_0,100%_100%,0_100%)] lg:w-[47%]">
+          <Image
+            src={image}
+            alt=""
+            fill
+            priority
+            sizes="(min-width: 1024px) 47vw, (min-width: 768px) 50vw, 88vw"
+            className="object-cover"
+          />
+        </div>
+      )}
 
       <script
         type="application/ld+json"
@@ -145,10 +120,8 @@ export function PageHero({
 
 function Sep() {
   return (
-    <ChevronRight
-      aria-hidden
-      strokeWidth={2}
-      className="h-3.5 w-3.5 shrink-0 text-on-stage/40"
-    />
+    <span aria-hidden className="text-on-stage/40">
+      &gt;
+    </span>
   );
 }

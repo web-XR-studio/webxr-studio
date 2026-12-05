@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Noto_Sans_JP, Oswald } from "next/font/google";
+import { Barlow_Condensed, Noto_Sans_JP } from "next/font/google";
 import { SITE_URL } from "@/lib/site";
 import { DEFAULT_THEME, THEME_INIT_SCRIPT } from "@/lib/theme";
 import "./globals.css";
@@ -7,16 +7,17 @@ import "./globals.css";
 // Self-hosted by next/font, so no request leaves for Google at runtime.
 // Noto Sans JP replaces the OS fallbacks (Yu Gothic renders thin and blurry on
 // Windows); only its Latin slice is preloaded — the Japanese slices are split
-// by unicode-range and fetched on demand. Oswald — a condensed grotesque —
-// sets the English display words, labels and numerals.
+// by unicode-range and fetched on demand. Barlow Condensed — a narrow, heavy
+// grotesque — sets the English headings, labels and numerals in capitals.
 const noto = Noto_Sans_JP({
   subsets: ["latin"],
   variable: "--font-noto",
   display: "swap",
 });
-const oswald = Oswald({
+const barlow = Barlow_Condensed({
   subsets: ["latin"],
-  variable: "--font-oswald",
+  weight: ["500", "600", "700", "800"],
+  variable: "--font-barlow",
   display: "swap",
 });
 
@@ -51,7 +52,7 @@ export default function RootLayout({
     <html
       lang="ja"
       data-theme={DEFAULT_THEME}
-      className={`h-full antialiased ${noto.variable} ${oswald.variable}`}
+      className={`h-full antialiased ${noto.variable} ${barlow.variable}`}
       suppressHydrationWarning
     >
       <head>

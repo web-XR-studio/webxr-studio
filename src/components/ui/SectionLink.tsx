@@ -1,99 +1,81 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /**
- * 右向き矢印（Lucide）。サイト内のリンク・ボタンで線の太さと大きさを
- * 揃えるため、ここで包んで共通に使う。
+ * 細い線の矢印「—⟋」。横線の右端に短いはねを付けたもので、カードの右下や
+ * ボタンの中に置く。線の色は文字色に従う。
  */
-export function ArrowIcon({ className }: { className?: string }) {
+export function LineArrow({ className }: { className?: string }) {
   return (
-    <ArrowRight
+    <svg
       aria-hidden
-      strokeWidth={2.2}
-      className={cn("h-4 w-4 shrink-0", className)}
-    />
+      viewBox="0 0 26 8"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1}
+      className={cn("h-2 w-[1.625rem] shrink-0 overflow-visible", className)}
+    >
+      <path d="M0 7.5h25L18 .5" />
+    </svg>
   );
 }
 
 /**
- * 「詳しく見る」系の導線。文字の右に丸い矢印を置き、ホバーで面と矢印の色が
- * 入れ替わる。
- *
- * tone="light" は白地用、"stage" はステージの面（ネイビー / 淡い青）用。
+ * 黒い四角のボタン。英字なら大文字・広い字間で組み、右端に線の矢印を置く。
+ * 角は丸めず、下に影を落とす。ダークテーマでは白黒が入れ替わる。
  */
-export function ArrowLink({
+export function BoxLink({
   href,
   children,
-  tone = "light",
   className,
 }: {
   href: string;
   children: ReactNode;
-  tone?: "light" | "stage";
   className?: string;
 }) {
-  const onStage = tone === "stage";
   return (
     <Link
       href={href}
       className={cn(
-        "group/al inline-flex items-center gap-5 rounded-full border py-2 pl-7 pr-2 text-[0.95rem] font-bold tracking-wide transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2",
-        onStage
-          ? "border-on-stage/25 text-on-stage hover:border-stage-cta hover:bg-stage-cta hover:text-on-stage-cta focus-visible:ring-stage-accent/60 focus-visible:ring-offset-stage"
-          : "border-ink/15 bg-card text-ink hover:border-accent hover:bg-accent hover:text-white focus-visible:ring-accent/50",
+        "inline-flex min-h-[3.25rem] min-w-[13rem] items-center justify-between gap-6 bg-btn px-6 py-3 font-display text-[0.95rem] font-semibold uppercase leading-snug tracking-[0.2em] text-on-btn shadow-btn hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink",
         className,
       )}
     >
-      {children}
-      <span
-        aria-hidden
-        className={cn(
-          "flex h-10 w-10 items-center justify-center overflow-hidden rounded-full transition-colors duration-300",
-          onStage
-            ? "bg-stage-cta text-on-stage-cta group-hover/al:bg-on-stage-cta group-hover/al:text-stage-cta"
-            : "bg-accent text-white group-hover/al:bg-white group-hover/al:text-accent-ink",
-        )}
-      >
-        {/* 矢印は右へ抜けて、左から戻ってくる。 */}
-        <span className="relative flex h-4 w-4">
-          <ArrowIcon className="absolute inset-0 transition-transform duration-300 ease-out group-hover/al:translate-x-6" />
-          <ArrowIcon className="absolute inset-0 -translate-x-6 transition-transform duration-300 ease-out group-hover/al:translate-x-0" />
-        </span>
-      </span>
+      <span>{children}</span>
+      <LineArrow />
     </Link>
   );
 }
 
 /**
- * セクション末尾に置く、対応ページへの導線。
- *
- * トップページの各セクションは概要だけを見せ、全量はそれぞれのページに置く。
- * その橋渡しをするボタンで、サイト内で見た目を揃えるためここに集約している。
+ * セクション末尾に置く、対応ページへの導線。見た目は「VIEW MORE」の
+ * ボタンで、行き先は読み上げ用の文言（children）で伝える。
  */
 export function SectionLink({
   href,
   children,
-  tone = "light",
   align = "center",
+  className,
 }: {
   href: string;
+  /** 読み上げ用の行き先。例: "サービスをすべて見る" */
   children: ReactNode;
-  tone?: "light" | "stage";
-  align?: "center" | "left";
+  align?: "left" | "center";
+  className?: string;
 }) {
   return (
     <div
-      data-reveal
       className={cn(
-        "mt-14 flex",
+        "mt-16 flex",
         align === "center" ? "justify-center" : "justify-start",
+        className,
       )}
     >
-      <ArrowLink href={href} tone={tone}>
-        {children}
-      </ArrowLink>
+      <BoxLink href={href}>
+        VIEW MORE
+        <span className="sr-only">：{children}</span>
+      </BoxLink>
     </div>
   );
 }

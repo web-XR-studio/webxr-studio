@@ -1,16 +1,6 @@
 import Image, { type StaticImageData } from "next/image";
-import Link from "next/link";
-import {
-  BrainCircuit,
-  Check,
-  Globe,
-  Server,
-  Smartphone,
-  type LucideIcon,
-} from "lucide-react";
 import { Section } from "@/components/ui/Section";
-import { ArrowIcon } from "@/components/ui/SectionLink";
-import { revealDelay } from "@/lib/reveal";
+import { BoxLink, LineArrow } from "@/components/ui/SectionLink";
 import serviceWeb from "@/assets/photos/service-web.webp";
 import serviceSystem from "@/assets/photos/service-system.webp";
 import serviceApp from "@/assets/photos/service-app.webp";
@@ -21,7 +11,7 @@ import serviceAi from "@/assets/photos/service-ai.webp";
  *
  * Editorial copy rather than DB-driven, so it lives here as a typed constant;
  * move it to a table if it ever needs to be admin-editable. The top page's
- * `Services` section summarises the same four domains as tiles.
+ * `Services` section summarises the same four domains as cards.
  */
 
 export type Domain = {
@@ -33,18 +23,16 @@ export type Domain = {
   services: string[];
   /** Industry-specific project examples. */
   industries: { name: string; items: string[] }[];
-  /** 領域の写真（Unsplash、クレジットは README）。 */
+  /** 領域の写真（クレジットは README）。 */
   image: StaticImageData;
-  /** 領域のアイコン（Lucide）。 */
-  Icon: LucideIcon;
   /**
    * お問い合わせフォームの「対応サービス」に渡す値。
    * `Contact` の SERVICES と文字列が一致している必要がある。
    */
   formService: string;
   /**
-   * /service 上のカードに振る id。トップページの「対応プロジェクトを見る」
-   * から `/service#<slug>` で直接飛んでくる。
+   * /service 上のカードに振る id。トップページのサービス紹介やフッターから
+   * `/service#<slug>` で直接飛んでくる。
    */
   slug: string;
 };
@@ -53,7 +41,6 @@ export const DOMAINS: Domain[] = [
   {
     en: "WEB DEVELOPMENT",
     image: serviceWeb,
-    Icon: Globe,
     formService: "Web制作",
     slug: "web",
     title: "Webで「届ける」",
@@ -138,7 +125,6 @@ export const DOMAINS: Domain[] = [
   {
     en: "SYSTEM DEVELOPMENT",
     image: serviceSystem,
-    Icon: Server,
     formService: "システム開発",
     slug: "system",
     title: "システムで「支える」",
@@ -218,7 +204,6 @@ export const DOMAINS: Domain[] = [
   {
     en: "APP DEVELOPMENT",
     image: serviceApp,
-    Icon: Smartphone,
     formService: "アプリ開発",
     slug: "app",
     title: "アプリで「つなぐ」",
@@ -316,7 +301,6 @@ export const DOMAINS: Domain[] = [
   {
     en: "AI DEVELOPMENT",
     image: serviceAi,
-    Icon: BrainCircuit,
     formService: "AI開発",
     slug: "ai",
     title: "AIで「進化させる」",
@@ -396,190 +380,149 @@ export const DOMAINS: Domain[] = [
 ];
 
 /** The four domains summarised for the closing one-stop block. */
-const ONE_STOP: { en: string; Icon: LucideIcon; role: string }[] = [
-  { en: "Web", Icon: Globe, role: "集客・情報発信・顧客接点" },
-  { en: "System", Icon: Server, role: "業務管理・データ・業務効率化" },
-  { en: "App", Icon: Smartphone, role: "顧客・社員・現場との接点" },
-  { en: "AI", Icon: BrainCircuit, role: "自動化・分析・予測・新しい価値" },
+const ONE_STOP: { en: string; role: string }[] = [
+  { en: "WEB", role: "集客・情報発信・顧客接点" },
+  { en: "SYSTEM", role: "業務管理・データ・業務効率化" },
+  { en: "APP", role: "顧客・社員・現場との接点" },
+  { en: "AI", role: "自動化・分析・予測・新しい価値" },
 ];
 
-/** Checkmark used before every list item. */
-function Tick() {
+/** カードの中の小見出し。英字の短い札と日本語。 */
+function Label({ en, children }: { en: string; children: React.ReactNode }) {
   return (
-    <Check
-      aria-hidden
-      strokeWidth={2.6}
-      className="mt-[0.3em] h-4 w-4 shrink-0 text-accent"
-    />
-  );
-}
-
-function Label({ children }: { children: React.ReactNode }) {
-  return (
-    <h4 className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-accent-ink">
-      <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-accent" />
+    <h4 className="flex items-center gap-4 text-sm font-bold tracking-[0.1em] text-ink">
       {children}
+      <span aria-hidden className="h-px w-10 bg-ink" />
+      <span lang="en" className="font-display text-xs tracking-[0.22em] text-muted">
+        {en}
+      </span>
     </h4>
   );
 }
 
-export function ServiceDetail({
-  /** /service では PageHero が同じ見出しを出すため抑制する。 */
-  showHeader = false,
-}: {
-  showHeader?: boolean;
-} = {}) {
+export function ServiceDetail() {
   return (
     <>
-      <Section
-        id="services"
-        eyebrow={showHeader ? "SERVICE" : undefined}
-        title={showHeader ? "サービス" : undefined}
-      >
-        <div
-          data-reveal
-          className="max-w-3xl space-y-5 text-base leading-[2.05] text-ink-soft sm:text-lg"
-        >
-          <p className="text-xl font-bold leading-relaxed text-ink sm:text-2xl">
+      <Section id="services" plane="left">
+        <div className="max-w-3xl">
+          <p className="text-lg font-bold leading-[1.9] tracking-[0.12em] text-ink sm:text-xl">
             株式会社WEB-XR.studioは、Web制作・システム開発・アプリ開発・AI開発の4つの専門領域を、ワンストップでご提供しています。
           </p>
-          <p>
+          <p className="mt-6 text-sm leading-[2.1] text-ink-soft">
             Webサイトの制作から業務システム、スマートフォンアプリ、AIを活用した業務効率化まで、企業の課題や事業フェーズに合わせて最適なテクノロジーを組み合わせ、企画・設計・開発・運用まで一貫してサポートします。
           </p>
         </div>
 
         {/* 4領域へのページ内リンク。 */}
-        <nav aria-label="サービス一覧" data-reveal className="mt-12">
-          <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <nav aria-label="サービス一覧" className="mt-14">
+          <ul className="grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-6">
             {DOMAINS.map((d, i) => (
               <li key={d.slug}>
                 <a
                   href={`#${d.slug}`}
-                  className="group flex h-full items-center gap-4 rounded-2xl border border-line bg-card px-5 py-4 transition-[border-color,box-shadow] duration-300 hover:border-accent/40 hover:shadow-[0_12px_32px_rgb(0_45_120_/_0.1)]"
+                  className="flex h-full flex-col bg-card px-5 pb-5 pt-6 shadow-card hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink sm:px-6"
                 >
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-surface text-accent-ink transition-colors duration-300 group-hover:bg-accent group-hover:text-white">
-                    <d.Icon aria-hidden strokeWidth={1.7} className="h-5 w-5" />
+                  <span
+                    lang="en"
+                    className="font-display text-sm font-bold tracking-[0.2em] text-muted"
+                  >
+                    {String(i + 1).padStart(2, "0")}
                   </span>
-                  <span className="min-w-0">
-                    <span className="block font-display text-[0.65rem] font-semibold tracking-[0.18em] text-muted">
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
-                    <span className="block text-sm font-bold text-ink sm:text-base">
-                      {d.title}
-                    </span>
+                  <span className="mt-2 text-sm font-bold tracking-[0.06em] text-ink sm:text-base">
+                    {d.title}
                   </span>
+                  {/* 下向きの線の矢印（ページ内の移動）。 */}
+                  <LineArrow className="mt-5 self-end rotate-90 text-ink" />
                 </a>
               </li>
             ))}
           </ul>
         </nav>
 
-        {/* カードだけ Section の max-w-6xl を超えて広げる。右カラムに業界
-            カード3列ぶんの幅を確保するため。 */}
-        <div className="mt-20 space-y-12 text-left xl:-mx-[5rem] 2xl:-mx-[9rem]">
+        <div className="mt-20 space-y-16">
           {DOMAINS.map((d, i) => (
             <article
               key={d.en}
-              // トップページの「対応プロジェクトを見る」からの着地点。
+              // トップページのサービス紹介・フッターからの着地点。
               id={d.slug}
-              // `scroll-mt` は固定ヘッダーぶんの逃げ。
-              className="scroll-mt-28"
+              className="scroll-mt-8 bg-card shadow-card"
             >
-              <div
-                data-reveal
-                className="grid items-stretch overflow-hidden rounded-3xl border border-line bg-card lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.6fr)]"
-              >
-                {/* 見出し帯。ステージの面に番号・英字・見出し・導入文と写真。 */}
-                <header className="stage-field relative isolate flex flex-col p-8 text-on-stage sm:p-10">
-                  <div aria-hidden className="bg-grid absolute inset-0 -z-10" />
-                  <div className="flex items-center gap-4">
-                    <span
-                      aria-hidden
-                      className="font-display text-5xl font-extrabold leading-none text-on-stage/30 light:text-accent/30"
-                    >
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
-                    <span aria-hidden className="h-px flex-1 bg-on-stage/15" />
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-stage-accent/15 text-stage-accent">
-                      <d.Icon aria-hidden strokeWidth={1.7} className="h-5 w-5" />
-                    </span>
-                  </div>
-                  <p className="mt-6 font-display text-xs font-semibold tracking-[0.24em] text-stage-accent">
+              <header className="grid lg:grid-cols-[minmax(0,1fr)_44%]">
+                <div className="px-7 pb-10 pt-9 sm:px-12 sm:pt-12">
+                  <p
+                    lang="en"
+                    className="flex items-center gap-3 font-display text-sm font-bold tracking-[0.2em] text-muted"
+                  >
+                    {String(i + 1).padStart(2, "0")}
+                    <span aria-hidden className="h-px w-8 bg-current" />
                     {d.en}
                   </p>
-                  <h3 className="mt-2 text-3xl font-black tracking-tight sm:text-4xl">
+                  <h3 className="mt-4 text-2xl font-bold tracking-[0.1em] text-ink sm:text-[1.75rem]">
                     {d.title}
                   </h3>
-                  <p className="mt-5 text-base leading-[2] text-on-stage/80 sm:text-lg">
+                  <p className="jp-phrase mt-6 text-sm leading-[2.1] text-ink-soft">
                     {d.lead}
                   </p>
-                  <div className="relative mt-8 aspect-[16/10] overflow-hidden rounded-2xl border border-on-stage/10 shadow-[0_20px_50px_rgb(0_0_0_/_0.25)] light:shadow-[0_20px_50px_rgb(0_45_120_/_0.14)]">
-                    <Image
-                      src={d.image}
-                      alt=""
-                      fill
-                      sizes="(min-width: 1280px) 30rem, (min-width: 1024px) 34vw, 90vw"
-                      placeholder="blur"
-                      className="object-cover"
-                    />
-                  </div>
-
                   {/* 遷移先で対応サービスが選択済みになる。 */}
-                  <Link
-                    href={`/contact?service=${encodeURIComponent(d.formService)}#service`}
-                    className="group/cta mt-8 inline-flex items-center justify-between gap-4 rounded-full bg-stage-cta py-2 pl-7 pr-2 text-base font-bold tracking-wide text-on-stage-cta transition-[translate] duration-300 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-stage-accent/50 lg:mt-auto"
-                  >
-                    このサービスを相談する
-                    <span
-                      aria-hidden
-                      className="flex h-11 w-11 items-center justify-center rounded-full bg-accent text-white transition-transform duration-300 group-hover/cta:translate-x-0.5 light:bg-white light:text-accent-ink"
+                  <div className="mt-9">
+                    <BoxLink
+                      href={`/contact?service=${encodeURIComponent(d.formService)}#service`}
                     >
-                      <ArrowIcon />
-                    </span>
-                  </Link>
-                </header>
-
-                <div className="space-y-12 p-7 sm:p-10">
-                  <div>
-                    <Label>対応サービス</Label>
-                    <ul className="mt-5 grid gap-x-8 gap-y-2.5 sm:grid-cols-2 xl:grid-cols-3">
-                      {d.services.map((s) => (
-                        <li
-                          key={s}
-                          className="flex items-start gap-2.5 text-sm leading-relaxed text-ink-soft sm:text-[0.95rem]"
-                        >
-                          <Tick />
-                          {s}
-                        </li>
-                      ))}
-                    </ul>
+                      このサービスを相談する
+                    </BoxLink>
                   </div>
+                </div>
+                <div className="relative order-first aspect-[16/9] lg:order-none lg:aspect-auto lg:min-h-[20rem] lg:[clip-path:polygon(22%_0,100%_0,100%_100%,0_100%)]">
+                  <Image
+                    src={d.image}
+                    alt=""
+                    fill
+                    sizes="(min-width: 1152px) 32rem, (min-width: 1024px) 44vw, 100vw"
+                    placeholder="blur"
+                    className="object-cover"
+                  />
+                </div>
+              </header>
 
-                  <div>
-                    <Label>対応プロジェクト</Label>
-                    <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                      {d.industries.map((ind) => (
-                        <div
-                          key={ind.name}
-                          className="rounded-2xl border border-line bg-surface p-5 transition-[border-color,background-color] duration-300 hover:border-accent/40 hover:bg-card"
-                        >
-                          <p className="text-sm font-bold tracking-tight text-accent-ink">
-                            {ind.name}
-                          </p>
-                          <ul className="mt-3 space-y-1.5">
-                            {ind.items.map((it) => (
-                              <li
-                                key={it}
-                                className="flex items-start gap-2 text-sm leading-relaxed text-ink-soft"
-                              >
-                                <Tick />
-                                {it}
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      ))}
-                    </div>
+              <div className="space-y-12 border-t border-line px-7 py-10 sm:px-12 sm:py-12">
+                <div>
+                  <Label en="SERVICES">対応サービス</Label>
+                  <ul className="mt-6 grid gap-x-8 gap-y-2.5 sm:grid-cols-2 xl:grid-cols-3">
+                    {d.services.map((s) => (
+                      <li
+                        key={s}
+                        className="flex items-start gap-3 text-[0.8rem] leading-[1.9] text-ink-soft sm:text-sm"
+                      >
+                        <span
+                          aria-hidden
+                          className="mt-[0.8em] h-px w-3 shrink-0 bg-ink"
+                        />
+                        {s}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div>
+                  <Label en="PROJECTS">対応プロジェクト</Label>
+                  <div className="mt-6 grid gap-x-8 gap-y-6 sm:grid-cols-2 xl:grid-cols-4">
+                    {d.industries.map((ind) => (
+                      <div key={ind.name}>
+                        <p className="border-t border-ink pt-3 text-[0.8rem] font-bold text-ink sm:text-sm">
+                          {ind.name}
+                        </p>
+                        <ul className="mt-3 space-y-1">
+                          {ind.items.map((it) => (
+                            <li
+                              key={it}
+                              className="text-[0.8rem] leading-[1.9] text-ink-soft"
+                            >
+                              {it}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
                   </div>
                 </div>
               </div>
@@ -592,36 +535,27 @@ export function ServiceDetail({
         id="one-stop"
         tone="stage"
         align="center"
-        eyebrow="ONE-STOP DEVELOPMENT"
+        eyebrow="ONE-STOP"
         title="Web × System × App × AI"
         description="私たちは、4つのサービスを個別に提供するだけではありません。Webサイトを入口として、業務システム、スマートフォンアプリ、AIまでを一つのプロジェクトとして設計・開発できます。"
-        backdrop={
-          <>
-            <div className="bg-grid absolute inset-0" />
-            <div className="aurora aurora-blue -left-[10%] -top-[30%] h-[40rem] w-[40rem]" />
-            <div className="aurora aurora-violet -bottom-[40%] -right-[10%] h-[40rem] w-[40rem]" />
-          </>
-        }
       >
-        <ol className="grid gap-4 text-left sm:grid-cols-2 lg:grid-cols-4">
+        <ol className="grid gap-4 text-left sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
           {ONE_STOP.map((o, i) => (
-            <li key={o.en} data-reveal style={revealDelay(i, 110)} className="relative">
-              <div className="h-full rounded-2xl border border-on-stage/10 bg-stage-card p-7 backdrop-blur-sm light:border-line light:shadow-[0_10px_36px_rgb(0_45_120_/_0.07)]">
-                <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-stage-accent/15 text-stage-accent">
-                  <o.Icon aria-hidden strokeWidth={1.7} className="h-6 w-6" />
-                </span>
-                <p className="mt-6 font-display text-2xl font-extrabold tracking-tight">
-                  {o.en}
-                </p>
-                <p className="mt-2 text-sm leading-[1.9] text-on-stage/75">
-                  {o.role}
-                </p>
-              </div>
+            <li key={o.en} className="relative border border-on-stage/20 px-7 py-8">
+              <p
+                lang="en"
+                className="font-display text-[2rem] font-bold leading-none tracking-[0.14em]"
+              >
+                {o.en}
+              </p>
+              <p className="mt-4 text-[0.8rem] leading-[1.9] text-on-stage/75">
+                {o.role}
+              </p>
               {/* 領域どうしを「×」でつなぐ。最後の1枚の後ろには置かない。 */}
               {i < ONE_STOP.length - 1 && (
                 <span
                   aria-hidden
-                  className="absolute -right-[0.9rem] top-1/2 z-10 hidden h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-stage-accent font-display text-sm font-bold text-stage lg:flex"
+                  className="absolute -right-[1.3rem] top-1/2 z-10 hidden h-8 w-8 -translate-y-1/2 items-center justify-center bg-mark font-display text-base font-bold text-[#111] lg:flex"
                 >
                   ×
                 </span>
@@ -630,10 +564,7 @@ export function ServiceDetail({
           ))}
         </ol>
 
-        <p
-          data-reveal
-          className="mx-auto mt-14 max-w-3xl text-lg font-bold leading-[1.9] sm:text-xl"
-        >
+        <p className="mx-auto mt-14 max-w-3xl text-base font-bold leading-[2] tracking-[0.1em] sm:text-lg">
           企業の「やりたいこと」を起点に、必要な技術を組み合わせ、
           <br className="hidden sm:block" />
           最適なデジタルソリューションを提供します。

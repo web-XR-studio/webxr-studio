@@ -1,84 +1,70 @@
 import Image from "next/image";
-import { revealDelay } from "@/lib/reveal";
+import { SectionHeading, SlantPlane } from "@/components/ui/Section";
+import { BoxLink } from "@/components/ui/SectionLink";
 import tokyoNight from "@/assets/photos/tokyo-night.webp";
 import tokyoDay from "@/assets/photos/tokyo-day.webp";
 
 /**
- * 写真の帯。画面いっぱいの街並みの写真を、スクロールより遅く動かして
- * 奥行きを出す（視差は SmoothScroll の `data-parallax`）。英字の大きな
- * 一文は行ごとに色の帯で覆ってから見せる。
- *
- * 写真は配色テーマに合わせて差し替える（ダークは夜景、ライトは昼の景色）。
- * 文字の側には面の色の幕を掛けて読ませる。
+ * 写真の帯。左に打ち合わせの写真（右端を斜めに切る）、右に一段下げて
+ * 東京の街並み（左端を斜めに切る）を画面の端まで置き、その間に見出しと
+ * 文章を挟む。街並みは配色テーマに合わせて昼と夜を差し替える。
  */
 export function PhotoBand() {
   return (
     <section
       aria-labelledby="photo-band-title"
-      className="relative isolate flex min-h-[80svh] items-center overflow-hidden text-on-stage"
+      className="relative isolate overflow-hidden py-24 sm:py-32"
     >
-      <div aria-hidden className="absolute inset-0 -z-10 overflow-hidden">
-        {/* 動くぶん（上下 10%）だけ枠より大きくしておく。 */}
-        <div data-parallax="10" className="absolute inset-x-0 -inset-y-[14%]">
+      <SlantPlane side="center" />
+      <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,36%)_minmax(0,1fr)_minmax(0,30%)] lg:gap-0">
+        <div className="relative h-64 w-[88%] cut-r sm:h-80 lg:h-[22rem] lg:w-full">
           <Image
-            src={tokyoNight}
+            src="/about/fv-team.webp"
             alt=""
             fill
-            sizes="100vw"
-            placeholder="blur"
-            className="object-cover light:hidden"
+            sizes="(min-width: 1024px) 36vw, 88vw"
+            className="object-cover object-[30%_50%]"
           />
+        </div>
+
+        <div className="px-5 sm:px-8 lg:px-10 lg:pt-14 xl:px-14">
+          <SectionHeading
+            eyebrow="ONE TEAM"
+            title="ひとつの窓口、多様な専門性"
+            titleId="photo-band-title"
+            description="Web・システム・アプリ・AI。それぞれの専門性を掛け合わせ、企画から設計・開発・運用まで、ひとつの窓口で一貫してお応えします。"
+          />
+          <p
+            lang="en"
+            className="mt-10 font-display text-lg font-bold leading-[1.6] tracking-[0.2em] text-ink sm:text-xl"
+          >
+            One Partner,
+            <br />
+            Multiple Expertise.
+          </p>
+          <div className="mt-10">
+            <BoxLink href="/service">SERVICE</BoxLink>
+          </div>
+        </div>
+
+        <div className="relative ml-auto h-64 w-[88%] cut-l sm:h-80 lg:mt-56 lg:h-[22rem] lg:w-full">
           <Image
             src={tokyoDay}
             alt=""
             fill
-            sizes="100vw"
+            sizes="(min-width: 1024px) 30vw, 88vw"
             placeholder="blur"
-            className="hidden object-cover light:block"
+            className="object-cover dark:hidden"
+          />
+          <Image
+            src={tokyoNight}
+            alt=""
+            fill
+            sizes="(min-width: 1024px) 30vw, 88vw"
+            placeholder="blur"
+            className="hidden object-cover dark:block"
           />
         </div>
-        <div className="absolute inset-0 bg-gradient-to-r from-field via-field/75 to-field/10" />
-        <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-field/80 to-transparent" />
-      </div>
-
-      <div className="mx-auto w-full max-w-[74.5rem] px-5 py-28">
-        <p
-          data-reveal
-          className="inline-block bg-ink px-3.5 py-1.5 font-display text-xs font-medium tracking-[0.28em] text-white"
-        >
-          WEB × SYSTEM × APP × AI
-        </p>
-        <p
-          aria-hidden
-          className="mt-8 font-display text-[clamp(2.6rem,8.4vw,6.75rem)] font-medium uppercase leading-[1.02] tracking-[0.03em]"
-        >
-          <span data-reveal="block" className="inline-block">
-            <span>One Partner,</span>
-          </span>
-          <br />
-          <span
-            data-reveal="block"
-            style={revealDelay(1, 200)}
-            className="inline-block"
-          >
-            <span>Multiple Expertise.</span>
-          </span>
-        </p>
-        <h2
-          id="photo-band-title"
-          data-reveal
-          style={revealDelay(2, 200)}
-          className="mt-8 text-[1.6rem] font-black tracking-[0.12em] sm:text-3xl"
-        >
-          ひとつの窓口、多様な専門性
-        </h2>
-        <p
-          data-reveal
-          style={revealDelay(3, 200)}
-          className="jp-phrase mt-6 max-w-xl text-base leading-[2.05] text-on-stage/80 sm:text-lg"
-        >
-          Web・システム・アプリ・AI。それぞれの専門性を掛け合わせ、企画から設計・開発・運用まで、ひとつの窓口で一貫してお応えします。
-        </p>
       </div>
     </section>
   );

@@ -1,18 +1,30 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { revealDelay } from "@/lib/reveal";
 
 /**
- * 見出しは「大きな英字 → 日本語の見出し → 説明」の二言語の組み。英字は
- * 細身の書体（Oswald）で大きく見せ、意味を担う日本語を h2 にする（読み上げ
- * や検索では日本語の見出しとして扱われる）。日本語は線を添えた小さな
- * 札にして、英字を引き立てる。
+ * 黄色の斜線「\」。見出しの英字の前に置く目印で、文字より一回り背が高い。
+ * 文字の大きさに合わせて伸び縮みする（高さ・幅とも em 指定）。
+ */
+export function HeadingMark({ className }: { className?: string }) {
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        "inline-block h-[1.4em] w-[0.16em] shrink-0 skew-x-[20deg] bg-mark",
+        className,
+      )}
+    />
+  );
+}
+
+/**
+ * セクションの見出し。「黄色の斜線＋大きな英字 → 日本語の見出し → 説明」。
  *
- * 英字は画面に入ると色の帯が左から伸びて覆い、右へ抜けると現れる
- * （`data-reveal="block"`）。中央揃えのときは下に細い縦線を引く。
+ * 英字は細身の太字を大文字・広い字間で組み、見た目の主役にする。意味を
+ * 担う日本語を h2 にする（読み上げや検索では日本語の見出しとして扱う）。
  *
- * `Section` の中で使うほか、見出しを左の列に置く2段組のセクション（FAQ・
- * 会社案内）が単体で使う。
+ * `Section` の中で使うほか、見出しを左の列に置く2段組のセクション
+ * （FAQ・会社案内など）が単体で使う。
  */
 export function SectionHeading({
   eyebrow,
@@ -20,6 +32,7 @@ export function SectionHeading({
   description,
   align = "left",
   onStage = false,
+  titleId,
   className,
 }: {
   /** 大きく見せる英字。例: "SERVICE" */
@@ -28,8 +41,10 @@ export function SectionHeading({
   title?: string;
   description?: string;
   align?: "left" | "center";
-  /** ステージの面（ネイビー / 淡い青）の上に置くとき。 */
+  /** 黒い面の上に置くとき。 */
   onStage?: boolean;
+  /** h2 の id。セクションの aria-labelledby から指すとき。 */
+  titleId?: string;
   className?: string;
 }) {
   const centered = align === "center";
@@ -37,48 +52,41 @@ export function SectionHeading({
     <div className={cn(centered && "text-center", className)}>
       {eyebrow && (
         <p
-          data-reveal="block"
+          lang="en"
           className={cn(
-            "inline-block max-w-full break-words font-display text-[2.6rem] font-medium uppercase leading-[1.08] tracking-[0.06em] sm:text-6xl lg:text-[4.5rem]",
+            "relative flex max-w-full items-center gap-[0.45em] break-words font-display text-[2.5rem] font-bold uppercase leading-none tracking-[0.13em] sm:text-[3.75rem]",
+            centered && "justify-center",
             onStage ? "text-on-stage" : "text-ink",
           )}
         >
+          {/* 左寄せの見出しでは、余白が十分ある画面幅で斜線を本文の左端より
+              外へ出し、英字の頭を本文の左端に揃える。 */}
+          <HeadingMark
+            className={cn(
+              !centered &&
+                "min-[85rem]:absolute min-[85rem]:-left-[0.85em] min-[85rem]:top-[-0.2em]",
+            )}
+          />
           <span>{eyebrow}</span>
         </p>
       )}
       {title && (
         <h2
-          data-reveal
-          style={revealDelay(1, 160)}
+          id={titleId}
           className={cn(
-            "flex items-center gap-3 text-sm font-bold tracking-[0.14em] sm:text-base",
-            centered && "justify-center",
+            "text-sm font-bold tracking-[0.12em] sm:text-[0.95rem]",
             eyebrow && "mt-4",
-            onStage ? "text-stage-accent" : "text-accent-ink",
+            onStage ? "text-on-stage" : "text-ink",
           )}
         >
-          <span aria-hidden className="h-px w-8 shrink-0 bg-current" />
           {title}
         </h2>
       )}
-      {centered && (eyebrow || title) && (
-        <span
-          aria-hidden
-          data-reveal="line-v"
-          style={revealDelay(2, 160)}
-          className={cn(
-            "mx-auto mt-7 block h-12 w-px",
-            onStage ? "bg-on-stage/30" : "bg-ink/25",
-          )}
-        />
-      )}
       {description && (
         <p
-          data-reveal
-          style={revealDelay(2, 120)}
           className={cn(
-            "jp-phrase text-base leading-[1.95] sm:text-lg",
-            (eyebrow || title) && "mt-6",
+            "jp-phrase text-sm leading-[2] sm:text-[0.95rem]",
+            (eyebrow || title) && "mt-7",
             centered && "mx-auto max-w-2xl",
             onStage ? "text-on-stage/75" : "text-ink-soft",
           )}
@@ -91,13 +99,40 @@ export function SectionHeading({
 }
 
 /**
+ * 見出しの背後に敷く、淡いグレーの大きな平行四辺形「/」（幅 22rem・約15°
+ * の傾き）。セクションの上端近くから下へ伸ばす。left は見出しの背後、
+ * right は右の列の背後。
+ */
+export function SlantPlane({
+  side = "left",
+  className,
+}: {
+  side?: "left" | "center" | "right";
+  className?: string;
+}) {
+  return (
+    <div
+      aria-hidden
+      className={cn(
+        "slant-plane -z-10 top-10 h-[46rem] w-[34rem]",
+        side === "left" && "left-[max(-10rem,calc(50%-43rem))]",
+        side === "center" && "left-[calc(50%-21rem)]",
+        side === "right" && "right-[max(-10rem,calc(50%-36rem))]",
+        className,
+      )}
+    />
+  );
+}
+
+/**
  * A full-width page section with a constrained inner container.
  *
  * tone
  * - "default": 白
- * - "muted":   淡い青グレー。白のセクションと交互に置いて区切りを作る
- * - "stage":   ステージの面（ダークはネイビー、ライトは淡い青）。強み・
- *              企業理念など、ページの山場に使う
+ * - "muted":   淡いグレー。白のセクションと交互に置いて区切りを作る
+ * - "stage":   黒。強み・企業理念など、ページの山場に使う
+ *
+ * plane: 見出しの背後の淡い斜めの面を、左右どちらに敷くか（省略で敷かない）。
  */
 export function Section({
   id,
@@ -108,7 +143,7 @@ export function Section({
   className,
   tone = "default",
   align = "left",
-  backdrop,
+  plane,
 }: {
   id?: string;
   eyebrow?: string;
@@ -119,8 +154,7 @@ export function Section({
   tone?: "default" | "muted" | "stage";
   /** Header alignment. "center" also centers the header block itself. */
   align?: "left" | "center";
-  /** セクションの背面に敷く装飾（光のにじみ・格子など）。 */
-  backdrop?: ReactNode;
+  plane?: "left" | "right";
 }) {
   const stage = tone === "stage";
   const hasHeader = Boolean(eyebrow || title || description);
@@ -129,27 +163,17 @@ export function Section({
     <section
       id={id}
       className={cn(
-        // scroll-mt clears the fixed header when an anchor link lands here.
-        "relative isolate scroll-mt-20 px-5 py-24 sm:py-32",
+        "relative isolate scroll-mt-6 overflow-hidden px-5 py-24 sm:px-8 sm:py-32",
         tone === "muted" && "bg-surface",
-        stage && "overflow-hidden bg-stage text-on-stage",
+        stage && "bg-stage text-on-stage",
         className,
       )}
     >
-      {/* 淡い面のセクションには、斜めに切った明るい面と細い斜線を敷く。 */}
-      {tone === "muted" && (
-        <div
-          aria-hidden
-          className="section-slant pointer-events-none absolute inset-0 -z-10"
+      {plane && !stage && (
+        <SlantPlane
+          side={plane}
+          className={tone === "muted" ? "bg-background" : undefined}
         />
-      )}
-      {backdrop && (
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
-        >
-          {backdrop}
-        </div>
       )}
       <div className="mx-auto w-full max-w-6xl">
         {hasHeader && (
@@ -160,8 +184,8 @@ export function Section({
             align={align}
             onStage={stage}
             className={cn(
-              "mb-14 sm:mb-16",
-              align === "center" ? "mx-auto max-w-3xl" : "max-w-3xl",
+              "mb-14 sm:mb-20",
+              align === "center" ? "mx-auto max-w-3xl" : "max-w-2xl",
             )}
           />
         )}

@@ -11,7 +11,8 @@ import { cn } from "@/lib/utils";
  * 既定の表示枠は高さを固定し、比率の違う画像（横長のFigma画面と縦長のLP）を
  * 同じ高さに揃える。枠をクリックするとモーダルで原寸を開き、そこでは
  * ホイールでカーソル基点の拡大縮小、ドラッグで移動、ダブルクリックで
- * 等倍と2倍の切り替えができる。
+ * 等倍と2倍の切り替えができる。拡大・移動はその場で反映する（補間や
+ * 慣性の動きは付けない）。
  */
 
 const MIN_SCALE = 0.2;
@@ -33,14 +34,9 @@ function Viewer({
   // 再描画を挟むとカクつくため。
   const [shownScale, setShownScale] = useState(1);
   const [isDragging, setIsDragging] = useState(false);
-  // 実際に描画している値と、そこへ向かう目標値。ホイールやボタンは目標値だけ
-  // 動かし、rAF で毎フレーム近づける。こうすると入力が飛び飛びでも動きが繋がる。
+  // 描画している倍率と位置。
   const view = useRef({ scale: 1, x: 0, y: 0 });
-  const target = useRef({ scale: 1, x: 0, y: 0 });
-  const raf = useRef<number | null>(null);
   const dragFrom = useRef<{ x: number; y: number } | null>(null);
-  // 直近のドラッグ速度(px/ms)。指を離したあとの滑りに使う。
-  const velocity = useRef({ x: 0, y: 0, t: 0 });
   const imgRef = useRef<HTMLImageElement>(null);
 
   const total = items.length;
@@ -56,69 +52,30 @@ function Viewer({
     el.style.transform = `translate3d(calc(-50% + ${x}px), calc(-50% + ${y}px), 0) scale(${scale})`;
   }, []);
 
-  /**
-   * 目標値へ毎フレーム一定割合だけ近づける。距離に比例して縮むので、
-   * 動き出しは速く終わり際はゆっくりになり、指を離しても自然に減速する。
-   */
-  const follow = useCallback(() => {
-    const v = view.current;
-    const t = target.current;
-    const ds = t.scale - v.scale;
-    const dx = t.x - v.x;
-    const dy = t.y - v.y;
-    // 十分近づいたら座標を合わせてループを止める。
-    if (Math.abs(ds) < 0.0005 && Math.abs(dx) < 0.15 && Math.abs(dy) < 0.15) {
-      v.scale = t.scale;
-      v.x = t.x;
-      v.y = t.y;
+  /** 倍率と位置を置き換えて、すぐに描き直す。 */
+  const apply = useCallback(
+    (next: { scale: number; x: number; y: number }) => {
+      view.current = next;
       paint();
-      raf.current = null;
-      return;
-    }
-    const k = 0.22; // 1フレームで詰める割合。大きいほど機敏、小さいほど粘る。
-    v.scale += ds * k;
-    v.x += dx * k;
-    v.y += dy * k;
-    paint();
-    raf.current = requestAnimationFrame(follow);
-  }, [paint]);
-
-  /** 追従ループを起こす。すでに回っていれば何もしない。 */
-  const kick = useCallback(() => {
-    if (raf.current === null) raf.current = requestAnimationFrame(follow);
-  }, [follow]);
-
-  /** 補間を挟まず即座に反映する。ドラッグ中のように入力が連続する場面用。 */
-  const applyNow = useCallback(() => {
-    if (raf.current !== null) {
-      cancelAnimationFrame(raf.current);
-      raf.current = null;
-    }
-    view.current = { ...target.current };
-    paint();
-  }, [paint]);
-
-  useEffect(() => {
-    return () => {
-      if (raf.current !== null) cancelAnimationFrame(raf.current);
-    };
-  }, []);
+      setShownScale(next.scale);
+    },
+    [paint],
+  );
 
   const setScaleAt = useCallback(
     (next: number, originX?: number, originY?: number) => {
-      const t = target.current;
+      const v = view.current;
       const clamped = Math.min(MAX_SCALE, Math.max(MIN_SCALE, next));
+      let { x, y } = v;
       if (originX !== undefined && originY !== undefined) {
         // カーソル位置を基点に拡大する。基点と画像中心の相対距離を倍率比で伸ばす。
-        const k = clamped / t.scale;
-        t.x = originX - (originX - t.x) * k;
-        t.y = originY - (originY - t.y) * k;
+        const k = clamped / v.scale;
+        x = originX - (originX - v.x) * k;
+        y = originY - (originY - v.y) * k;
       }
-      t.scale = clamped;
-      kick();
-      setShownScale(clamped);
+      apply({ scale: clamped, x, y });
     },
-    [kick],
+    [apply],
   );
 
   /**
@@ -138,18 +95,13 @@ function Viewer({
   }, []);
 
   const reset = useCallback(() => {
-    target.current = initialView();
-    kick();
-    setShownScale(1);
-  }, [kick, initialView]);
+    apply(initialView());
+  }, [apply, initialView]);
 
-  // 画像を切り替えたら倍率と位置を初期化する。前の画像の位置を引きずらない
-  // よう、ここは補間せず即座に等倍へ戻す。
+  // 画像を切り替えたら倍率と位置を初期化する。
   useEffect(() => {
-    target.current = initialView();
-    applyNow();
-    setShownScale(1);
-  }, [src, applyNow, initialView]);
+    reset();
+  }, [src, reset]);
 
   // 端で止めず循環させる。
   const go = useCallback(
@@ -183,10 +135,9 @@ function Viewer({
       // 位置が動かず、狙った場所を寄って見られる。
       const ox = e.clientX - (r.left + r.width / 2);
       const oy = e.clientY - (r.top + r.height / 2);
-      // deltaY の大きさに追従させ、細かいホイールでも滑らかに効くようにする。
+      // deltaY の大きさに比例させ、細かいホイールでも同じ割合で効くようにする。
       const factor = Math.exp(-e.deltaY * 0.0016);
-      // 基準は描画中の値ではなく目標値。補間の途中で回しても倍率が鈍らない。
-      setScaleAt(target.current.scale * factor, ox, oy);
+      setScaleAt(view.current.scale * factor, ox, oy);
     };
     el.addEventListener("wheel", onWheel, { passive: false });
     return () => el.removeEventListener("wheel", onWheel);
@@ -197,7 +148,7 @@ function Viewer({
       role="dialog"
       aria-modal="true"
       aria-label={`${label}（拡大表示）`}
-      className="fixed inset-0 z-50 flex flex-col bg-ink/90 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex flex-col bg-black/90"
     >
       <div className="flex items-center justify-between gap-4 px-4 py-3 text-white sm:px-6">
         <p className="truncate text-sm font-semibold">{label}</p>
@@ -211,7 +162,7 @@ function Viewer({
           <button
             type="button"
             onClick={reset}
-            className="border border-white/30 px-3 py-1.5 text-xs transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+            className="border border-white/30 px-3 py-1.5 text-xs hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white"
           >
             リセット
           </button>
@@ -219,7 +170,7 @@ function Viewer({
             type="button"
             onClick={onClose}
             aria-label="閉じる"
-            className="inline-flex h-9 w-9 items-center justify-center transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+            className="inline-flex h-9 w-9 items-center justify-center hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white"
           >
             <X aria-hidden strokeWidth={2} className="h-5 w-5" />
           </button>
@@ -236,46 +187,25 @@ function Viewer({
           // ボタン上での押下ではドラッグを始めない。ここで setPointerCapture を
           // 呼ぶとポインタを奪ってしまい、送りボタンの click が発火しなくなる。
           if ((e.target as HTMLElement).closest("button")) return;
-          // つかんだ瞬間に走行中の補間を止め、指の下へ吸い付かせる。
-          applyNow();
           dragFrom.current = {
             x: e.clientX - view.current.x,
             y: e.clientY - view.current.y,
           };
-          velocity.current = { x: 0, y: 0, t: e.timeStamp };
           setIsDragging(true);
           e.currentTarget.setPointerCapture(e.pointerId);
         }}
         onPointerMove={(e) => {
           const d = dragFrom.current;
           if (!d) return;
-          const nx = e.clientX - d.x;
-          const ny = e.clientY - d.y;
-          // 離した後の勢いに使うため、直近の移動速度を控えておく。
-          const dt = e.timeStamp - velocity.current.t;
-          if (dt > 0) {
-            velocity.current = {
-              x: (nx - view.current.x) / dt,
-              y: (ny - view.current.y) / dt,
-              t: e.timeStamp,
-            };
-          }
-          // 補間も再描画も挟まず直接書き換える。これが追従の要。
-          target.current.x = nx;
-          target.current.y = ny;
-          view.current.x = nx;
-          view.current.y = ny;
+          // React の再描画を挟まず直接書き換える。これが追従の要。
+          view.current.x = e.clientX - d.x;
+          view.current.y = e.clientY - d.y;
           paint();
         }}
         onPointerUp={() => {
           if (!dragFrom.current) return;
           dragFrom.current = null;
           setIsDragging(false);
-          // 指を離した勢いのぶんだけ目標値を先へ飛ばし、follow の減速に任せる。
-          const glide = 90; // ms 相当。大きいほど長く滑る。
-          target.current.x += velocity.current.x * glide;
-          target.current.y += velocity.current.y * glide;
-          kick();
         }}
         onPointerCancel={() => {
           dragFrom.current = null;
@@ -295,8 +225,7 @@ function Viewer({
             原寸を見るための表示なので next/image の最適化は通さない。 */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          // key を src に結び付けると切り替えのたびに要素が作り直され、
-          // fade アニメーションが毎回頭から流れる。
+          // 切り替えのたびに要素を作り直し、前の画像の寸法を引きずらない。
           key={src}
           ref={imgRef}
           src={src}
@@ -304,14 +233,10 @@ function Viewer({
           draggable={false}
           // 読み込みが終わるまで高さが 0 なので、初期位置は決められない。
           // 実寸が入った時点で上端合わせをやり直す。
-          onLoad={() => {
-            target.current = initialView();
-            applyNow();
-          }}
+          onLoad={reset}
           style={{
             transform: "translate3d(-50%, -50%, 0) scale(1)",
             willChange: "transform",
-            animation: "wg-fade 0.22s ease-out",
           }}
           className="absolute left-1/2 top-1/2 max-h-none max-w-none select-none"
           // 初期表示で画面に収まるよう、幅の上限だけ与える。
@@ -325,7 +250,7 @@ function Viewer({
               type="button"
               onClick={() => go(-1)}
               aria-label="前の画像"
-              className="absolute left-4 top-1/2 z-10 inline-flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-ink/60 text-white backdrop-blur-sm transition-colors hover:bg-ink/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+              className="absolute left-4 top-1/2 z-10 inline-flex h-12 w-12 -translate-y-1/2 items-center justify-center bg-black/60 text-white hover:bg-black/85 focus-visible:outline-2 focus-visible:outline-white"
             >
               <ChevronLeft aria-hidden strokeWidth={2.5} className="h-6 w-6" />
             </button>
@@ -333,12 +258,12 @@ function Viewer({
               type="button"
               onClick={() => go(1)}
               aria-label="次の画像"
-              className="absolute right-4 top-1/2 z-10 inline-flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-ink/60 text-white backdrop-blur-sm transition-colors hover:bg-ink/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+              className="absolute right-4 top-1/2 z-10 inline-flex h-12 w-12 -translate-y-1/2 items-center justify-center bg-black/60 text-white hover:bg-black/85 focus-visible:outline-2 focus-visible:outline-white"
             >
               <ChevronRight aria-hidden strokeWidth={2.5} className="h-6 w-6" />
             </button>
 
-            <p className="absolute bottom-4 left-1/2 z-10 -translate-x-1/2 rounded-full bg-ink/60 px-4 py-1.5 text-sm text-white backdrop-blur-sm">
+            <p className="absolute bottom-4 left-1/2 z-10 -translate-x-1/2 bg-black/60 px-4 py-1.5 text-sm text-white">
               {index + 1} / {total}　{label}
             </p>
           </>
@@ -364,9 +289,7 @@ export function WorkGallery({
 
   return (
     <div>
-      <p className="text-xs font-bold uppercase tracking-[0.18em] text-muted">
-        制作物
-      </p>
+      <p className="text-xs font-bold tracking-[0.12em] text-ink">制作物</p>
 
       {/* メイン表示。高さを固定し、比率の違う画像を同じ枠に収める。 */}
       <div className="relative mt-3">
@@ -374,7 +297,7 @@ export function WorkGallery({
           type="button"
           onClick={() => setZoomOpen(true)}
           aria-label={`${current.label}を拡大表示`}
-          className="block h-[24rem] w-full cursor-zoom-in overflow-hidden border border-line bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 sm:h-[30rem]"
+          className="block h-[24rem] w-full cursor-zoom-in overflow-hidden border border-line bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink sm:h-[30rem]"
         >
           <Image
             key={current.value}
@@ -393,7 +316,7 @@ export function WorkGallery({
               type="button"
               onClick={() => go(-1)}
               aria-label="前の画像"
-              className="absolute left-3 top-1/2 z-10 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-ink/45 text-white backdrop-blur-sm transition-colors hover:bg-ink/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+              className="absolute left-3 top-1/2 z-10 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center bg-black/50 text-white hover:bg-black/75 focus-visible:outline-2 focus-visible:outline-white"
             >
               <ChevronLeft aria-hidden strokeWidth={2.5} className="h-[22px] w-[22px]" />
             </button>
@@ -401,7 +324,7 @@ export function WorkGallery({
               type="button"
               onClick={() => go(1)}
               aria-label="次の画像"
-              className="absolute right-3 top-1/2 z-10 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-ink/45 text-white backdrop-blur-sm transition-colors hover:bg-ink/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+              className="absolute right-3 top-1/2 z-10 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center bg-black/50 text-white hover:bg-black/75 focus-visible:outline-2 focus-visible:outline-white"
             >
               <ChevronRight aria-hidden strokeWidth={2.5} className="h-[22px] w-[22px]" />
             </button>
@@ -420,9 +343,9 @@ export function WorkGallery({
                 aria-label={it.label}
                 aria-current={i === active}
                 className={cn(
-                  "block h-14 w-20 overflow-hidden border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50",
+                  "block h-14 w-20 overflow-hidden border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
                   i === active
-                    ? "border-accent"
+                    ? "border-ink"
                     : "border-line opacity-60 hover:opacity-100",
                 )}
               >
@@ -439,7 +362,7 @@ export function WorkGallery({
           ))}
         </ul>
 
-        <p className="rounded-full bg-surface-2 px-3 py-1 text-sm text-ink-soft">
+        <p className="font-display text-sm font-bold tracking-[0.12em] text-ink-soft">
           {active + 1} / {total}
         </p>
       </div>
@@ -450,7 +373,7 @@ export function WorkGallery({
         <button
           type="button"
           onClick={() => setZoomOpen(true)}
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent-ink underline-offset-4 hover:underline"
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-ink underline underline-offset-4 hover:no-underline"
         >
           拡大して見る
           <ZoomIn aria-hidden strokeWidth={2.4} className="h-4 w-4 shrink-0" />
