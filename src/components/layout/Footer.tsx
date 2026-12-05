@@ -88,7 +88,7 @@ export function Footer({ settings }: { settings: SiteSettings | null }) {
                   <dt>
                     <Link
                       href={`/service#${d.slug}`}
-                      className="font-bold leading-6 text-white hover:opacity-60"
+                      className="font-bold leading-6 text-white transition-opacity duration-300 hover:opacity-60"
                     >
                       {d.formService}
                     </Link>
@@ -117,7 +117,7 @@ export function Footer({ settings }: { settings: SiteSettings | null }) {
                     <Link
                       href={item.href}
                       lang="en"
-                      className="font-display text-[0.95rem] font-bold tracking-[0.1em] text-white hover:opacity-60"
+                      className="font-display text-[0.95rem] font-bold tracking-[0.1em] text-white transition-opacity duration-300 hover:opacity-60"
                     >
                       {item.en}
                     </Link>
@@ -165,11 +165,12 @@ export function Footer({ settings }: { settings: SiteSettings | null }) {
         </div>
       </div>
 
-      {/* ページ先頭へ。縦書きの「PAGE TOP」と、上へ伸びる細い矢印。 */}
+      {/* ページ先頭へ。縦書きの「PAGE TOP」と、上へ伸びる細い矢印。押すと
+          なめらかに先頭まで戻り、ホバーで矢印が少し上がる。 */}
       <a
         href="#top"
         lang="en"
-        className="absolute bottom-12 right-5 hidden flex-col items-center gap-3 text-white hover:opacity-60 sm:right-8 lg:flex"
+        className="group absolute bottom-12 right-5 hidden flex-col items-center gap-3 text-white sm:right-8 lg:flex"
       >
         <svg
           aria-hidden
@@ -177,7 +178,7 @@ export function Footer({ settings }: { settings: SiteSettings | null }) {
           fill="none"
           stroke="currentColor"
           strokeWidth={1}
-          className="h-[2.875rem] w-2"
+          className="h-[2.875rem] w-2 transition-transform duration-200 ease-out group-hover:-translate-y-2.5"
         >
           <path d="M.5 46V1L7 8" />
         </svg>

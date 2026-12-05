@@ -68,7 +68,7 @@ export default async function CaseStudyDetailPage({
         <div className="mx-auto max-w-3xl space-y-14 text-left">
           {/* 案件名と業界。掲載が実績の一部である旨は、一覧と同じくここでも
               伝える。 */}
-          <div>
+          <div className="rv-text">
             <p className="text-xs leading-relaxed text-muted">
               こちらでご紹介しているのは、2026年に当社が制作した実績の一部です。
             </p>
@@ -89,7 +89,8 @@ export default async function CaseStudyDetailPage({
               ぼかして敷く（同じ URL・同じ sizes なので追加の通信はない）。 */}
           {(item.imageUrl || client || item.review) && (
             <div
-              className="overflow-hidden bg-card shadow-card"
+              data-reveal
+              className="rv-up overflow-hidden bg-card shadow-card [--rv-delay:0.3s]"
             >
               {item.imageUrl && (
                 <div className="relative flex justify-center overflow-hidden bg-surface-2 p-5 sm:p-8">
@@ -214,9 +215,10 @@ export default async function CaseStudyDetailPage({
             {/* 一覧へ戻る。線の矢印を左向きにして、サイト共通の黒いボタンに。 */}
             <Link
               href="/case-study"
-              className="inline-flex min-h-[3.25rem] min-w-[13rem] items-center gap-6 bg-btn px-6 py-3 text-sm font-bold tracking-[0.2em] text-on-btn shadow-btn hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
+              className="btn-fill group inline-flex min-h-[3.25rem] min-w-[13rem] items-center gap-6 bg-btn px-6 py-3 text-sm font-bold tracking-[0.2em] text-on-btn shadow-btn focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
             >
-              <LineArrow className="-scale-x-100" />
+              {/* 戻る向きなので、ホバーでは左へ動かす。 */}
+              <LineArrow className="-scale-x-100 transition-transform duration-200 ease-out group-hover:-translate-x-2.5" />
               お客様事例の一覧へ
             </Link>
           </div>

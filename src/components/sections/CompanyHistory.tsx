@@ -7,6 +7,9 @@ import { EXPERIENCE } from "@/lib/company-facts";
  *
  * Editorial copy rather than DB-driven, so it lives here as a typed constant;
  * move it to a table if it ever needs to be admin-editable.
+ *
+ * Motion: each era's card rises into view on its own as it is reached, and
+ * its photo is uncovered by a white panel sliding off to the right.
  */
 
 type Era = {
@@ -111,7 +114,7 @@ export function CompanyHistory() {
       eyebrow="HISTORY"
       title="経験から生まれた、WEB-XR.studioの歩み"
     >
-      <div className="max-w-3xl space-y-5 text-sm leading-[2.1] text-ink-soft">
+      <div className="rv-text max-w-3xl space-y-5 text-sm leading-[2.1] text-ink-soft">
         <p>
           WEB-XR.studioは、Web制作、システム開発、アプリ開発、AI開発を通じて、企業の課題解決と新しい価値の創出に取り組んできました。
         </p>
@@ -132,9 +135,10 @@ export function CompanyHistory() {
         {ERAS.map((era) => (
           <li
             key={era.period}
-            className="grid bg-card shadow-card lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]"
+            data-reveal
+            className="rv-up grid bg-card shadow-card [--rv-cover-delay:0.5s] [--rv-delay:0.2s] lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]"
           >
-            <div className="relative min-h-[14rem] lg:min-h-[20rem] lg:[clip-path:polygon(0_0,100%_0,82%_100%,0_100%)]">
+            <div className="rv-cover relative min-h-[14rem] lg:min-h-[20rem] lg:[clip-path:polygon(0_0,100%_0,82%_100%,0_100%)]">
               <Image
                 src={era.image}
                 alt=""
@@ -184,7 +188,10 @@ export function CompanyHistory() {
         ))}
       </ol>
 
-      <div className="mx-auto mt-24 max-w-3xl space-y-4 text-sm leading-[2.1] text-ink-soft">
+      <div
+        data-reveal
+        className="rv-text mx-auto mt-24 max-w-3xl space-y-4 text-sm leading-[2.1] text-ink-soft [--rv-delay:0.2s]"
+      >
         {CLOSING.map((line) => (
           <p key={line}>{line}</p>
         ))}

@@ -49,9 +49,14 @@ export default function RootLayout({
     // `suppressHydrationWarning` lets the theme script below (and browser
     // extensions) change <html> attributes before React hydrates: React keeps
     // what is in the DOM instead of reporting a mismatch.
+    //
+    // `data-scroll-behavior="smooth"`: the public site glides on in-page
+    // jumps (globals.css); with this attribute Next.js turns that off while
+    // it changes routes, so a new page starts at the top at once.
     <html
       lang="ja"
       data-theme={DEFAULT_THEME}
+      data-scroll-behavior="smooth"
       className={`h-full antialiased ${noto.variable} ${barlow.variable}`}
       suppressHydrationWarning
     >

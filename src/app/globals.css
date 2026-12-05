@@ -7,8 +7,8 @@
    モノトーンの見た目。見出しの英字は細身の太字（Barlow Condensed）を
    大文字・広い字間で組み、写真は斜めに切って並べる。
 
-   動きは一切使わない（アニメーション・トランジション・慣性スクロール・
-   視差なし）。末尾の「Motion」も参照。
+   動きは、最初の画面が順に組み上がる演出・スクロールで見出しと
+   カードが現れる演出・ページ切り替えの斜めの帯など。末尾の「Motion」を参照。
 
    トークンの置き場所
    - :root     … 管理画面が使う基本のトークン（accent / surface / ink /
@@ -45,6 +45,13 @@
     "Yu Gothic", YuGothic, Meiryo, sans-serif;
   --font-display-stack:
     var(--font-barlow), "Arial Narrow", var(--font-noto), Arial, sans-serif;
+
+  /* Motion curves (see "Motion" at the end). quart: a quick start that
+     settles softly — text and cards. swing: slow-fast-slow — panels and
+     the photo mark. plane: a long, gentle glide — the slanted planes. */
+  --motion-quart: cubic-bezier(0.165, 0.84, 0.44, 1);
+  --motion-swing: cubic-bezier(0.79, 0.17, 0.15, 0.96);
+  --motion-plane: cubic-bezier(0.475, 0.425, 0, 0.995);
 }
 
 /* ---- Public site, light theme (the default) ----------------------------- */
@@ -137,6 +144,9 @@
   --shadow-btn: var(--shadow-strong);
   --font-sans: var(--font-jp-stack);
   --font-display: var(--font-display-stack);
+  --ease-quart: var(--motion-quart);
+  --ease-swing: var(--motion-swing);
+  --ease-plane: var(--motion-plane);
 }
 
 * {
@@ -214,21 +224,66 @@ p {
     clip-path: polygon(22% 0, 100% 0, 100% 100%, 0 100%);
   }
 
-  /* Home hero: the black plane on the right, its left edge leaning "\".
-     Wider screens start it further left; at every width it stays clear of
-     the copy at the bottom left and, from xl, sits under the whole nav. */
+  /* Home hero: the black plane on the right, its left edge leaning "\"
+     from --hx0 at the top to --hx1 at the bottom. Wider screens start it
+     further left; at every width it stays clear of the copy at the bottom
+     left and, from xl, sits under the whole nav. The opening animation
+     (.op-plane) reads the same two values. */
   .hero-black {
-    clip-path: polygon(64% 0, 100% 0, 100% 100%, 92% 100%);
+    --hx0: 64%;
+    --hx1: 92%;
+    clip-path: polygon(var(--hx0) 0, 100% 0, 100% 100%, var(--hx1) 100%);
   }
   @media (min-width: 1024px) {
     .hero-black {
-      clip-path: polygon(52% 0, 100% 0, 100% 100%, 82% 100%);
+      --hx0: 52%;
+      --hx1: 82%;
     }
   }
   @media (min-width: 1280px) {
     .hero-black {
-      clip-path: polygon(40% 0, 100% 0, 100% 100%, 58% 100%);
+      --hx0: 40%;
+      --hx1: 58%;
     }
+  }
+
+  /* The square button's hover: a circle of the button's text colour,
+     centred on the bottom-left corner, grows until it fills the button,
+     and the text and arrow switch to the button colour (see the unlayered
+     rule in "Motion"). The arrow (.btn-arrow) also steps right. The full
+     circle is 2.5× the button's width across, which covers the far corner
+     of any button wider than it is tall. */
+  .btn-fill {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    transition: color 0.2s ease-out;
+  }
+  .btn-fill::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    z-index: -1;
+    width: 0;
+    aspect-ratio: 1;
+    border-radius: 9999px;
+    background: var(--on-btn);
+    translate: -50% 50%;
+    pointer-events: none;
+    transition: width 0.7s var(--motion-plane);
+  }
+  .btn-fill .btn-arrow {
+    transition: translate 0.2s ease-out;
+  }
+
+  /* A card or photo that a white panel uncovers, sliding off to the right,
+     when its reveal area comes into view (see "Motion"). The panel takes
+     the card colour; photos on the page background pass
+     [--rv-cover-bg:var(--background)]. */
+  .rv-cover {
+    position: relative;
+    overflow: hidden;
   }
 
   /* Page banners: a black block from the left edge, its right edge leaning
@@ -253,15 +308,368 @@ p {
 /* ---------------------------------------------------------------------------
    Motion.
 
-   公開サイトには動きを置かない。部品に transition / animation が残って
-   いても効かないよう、ここで一括して止める（ホバーで色が変わるときも
-   その場で切り替わる）。管理画面はこの外側なので影響しない。
+   1. 最初の画面（op-*）… トップページのヒーローと下層ページの見出し帯が、
+      読み込み時に順に組み上がる。CSS のアニメーションだけで動き、JS を
+      待たない。
+   2. スクロールで現れる部分（rv-*）… [data-reveal] を付けた範囲が画面の
+      上から約7割の位置まで来ると、RevealObserver が data-shown を付け、
+      中の見出しの面・斜線・英字・本文・カードが順に現れる（一度だけ）。
+      隠れた状態は「data-shown がまだ無い [data-reveal] の中」にだけ当てる
+      ので、付け忘れや JS が動かない環境では最初から見えている。
+   3. ページ切り替え（.page-cover）… 斜めの帯3本が画面を覆い、次の
+      ページを出してから抜ける。PageTransition が状態を切り替える。
+   4. 常に動くもの … 背景を漂う細い線（.drift-lines）と、ヒーローの
+      「SCROLL」の線（.scroll-flow）。
+   5. ホバー … ボタンの円（.btn-fill）、カードの写真の拡大と矢印。
+
+   OS の「視差効果を減らす / アニメーションを減らす」設定では、どれも
+   動かさず最後の状態で表示する（末尾）。管理画面は .site の外なので
+   影響しない。
 --------------------------------------------------------------------------- */
-.site,
-.site *,
-.site *::before,
-.site *::after {
-  animation: none !important;
-  transition: none !important;
-  scroll-behavior: auto !important;
+
+/* In-page jumps (PAGE TOP, the service index) glide. Route changes stay
+   instant: <html data-scroll-behavior="smooth"> tells Next.js to switch
+   this off while it navigates. */
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.site) {
+    scroll-behavior: smooth;
+  }
+}
+
+/* ---- 1. Opening ----------------------------------------------------------
+   Home hero, in order: the black plane opens downward (0.3s), the yellow
+   line drops in along its slant (0.8s), the four parts of the photo mark
+   wipe in from their right edges one after another (1.0–1.3s), then the
+   copy rises and drops into place and the header fades in (1.5s). */
+.op-plane {
+  animation: op-plane 1s var(--motion-quart) 0.3s both;
+}
+@keyframes op-plane {
+  from {
+    clip-path: polygon(var(--hx0) 0, 100% 0, 100% 0, var(--hx0) 0);
+  }
+}
+.op-line {
+  animation: op-line 1s var(--motion-quart) 0.8s both;
+}
+@keyframes op-line {
+  from {
+    translate: -19% -120%;
+  }
+}
+/* Each part is a full-size layer; --l / --r are the part's left and right
+   edges as insets of the layer, --d its start. */
+.op-part {
+  animation: op-part 1s var(--motion-swing) var(--d, 1s) both;
+}
+@keyframes op-part {
+  from {
+    clip-path: inset(0 var(--r) 0 calc(100% - var(--r)));
+  }
+  to {
+    clip-path: inset(0 var(--r) 0 var(--l));
+  }
+}
+.op-rise {
+  animation: op-rise 1s var(--motion-quart) 1.5s both;
+}
+@keyframes op-rise {
+  from {
+    opacity: 0;
+    translate: 0 50px;
+  }
+}
+.op-drop {
+  animation: op-drop 1s var(--motion-quart) 1.5s both;
+}
+@keyframes op-drop {
+  from {
+    opacity: 0;
+    translate: 0 -50px;
+  }
+}
+.op-slash {
+  animation: op-slash 1s var(--motion-quart) 1.7s both;
+}
+@keyframes op-slash {
+  from {
+    scale: 0;
+  }
+}
+.op-fade {
+  animation: op-fade 0.7s var(--motion-plane) 1.3s both;
+}
+.op-header {
+  animation: op-fade 0.5s var(--motion-swing) 1.5s both;
+}
+@keyframes op-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Lower pages: the black banner slides in from the left, its text fades
+   up, then the photo rises into place. */
+.op-banner {
+  animation: op-banner 1s var(--motion-swing) both;
+}
+@keyframes op-banner {
+  from {
+    translate: -100vw 0;
+  }
+}
+.op-banner-text {
+  animation: op-text 0.7s var(--motion-swing) 0.5s both;
+}
+@keyframes op-text {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+.op-photo {
+  animation: op-photo 0.6s var(--motion-swing) 0.6s both;
+}
+@keyframes op-photo {
+  from {
+    opacity: 0;
+    translate: 0 30px;
+  }
+}
+
+/* The phone menu slides in from the right each time it opens (it is
+   display:none while closed, so the animation restarts); its rows follow
+   one after another (--i). */
+.menu-panel {
+  animation: menu-panel 0.6s var(--motion-quart) both;
+}
+@keyframes menu-panel {
+  from {
+    translate: 100% 0;
+  }
+}
+.menu-item {
+  animation: op-text 0.6s var(--motion-quart) calc(0.25s + var(--i, 0) * 0.05s)
+    both;
+}
+
+/* The parts of the photo mark drift apart as the page scrolls away from
+   the hero, each by its own --drift. Scroll-driven, so browsers without
+   scroll timelines simply keep the mark still. */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .mark-drift {
+      animation: mark-drift linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100vh;
+    }
+  }
+}
+@keyframes mark-drift {
+  to {
+    translate: 0 var(--drift, 0);
+  }
+}
+
+/* ---- 2. Scroll reveals ---------------------------------------------------
+   Timing per part, after the area is shown: the slanted plane opens from
+   the top (0.2s, slow), the yellow slash and the English word slide in
+   from the left (0.2s / 0.3s), the Japanese heading and the lead rise
+   10px (0.4s / 0.5s), then blocks and cards rise 50px (0.5s) and their
+   covers slide off (0.8s). Lists stagger with --rv-delay /
+   --rv-cover-delay (lib/motion.ts). */
+.rv-mark,
+.rv-en,
+.rv-title,
+.rv-text,
+.rv-up,
+.rv-side {
+  transition-property: opacity, translate;
+  transition-timing-function: var(--motion-quart);
+}
+/* --rv-from: where each kind starts (hidden) before sliding into place. */
+.rv-mark {
+  --rv-from: -20px 0;
+  transition-duration: 0.6s;
+  transition-delay: 0.2s;
+}
+.rv-en {
+  --rv-from: -10px 0;
+  transition-duration: 0.5s;
+  transition-delay: 0.3s;
+}
+.rv-title {
+  --rv-from: 0 10px;
+  transition-duration: 0.6s;
+  transition-delay: 0.4s;
+}
+.rv-text {
+  --rv-from: 0 10px;
+  transition-duration: 0.6s;
+  transition-delay: var(--rv-delay, 0.5s);
+}
+.rv-up {
+  --rv-from: 0 50px;
+  transition-duration: 1s;
+  transition-delay: var(--rv-delay, 0.5s);
+}
+.rv-side {
+  --rv-from: 10px 0;
+  transition-duration: 0.6s;
+  transition-delay: var(--rv-delay, 0.8s);
+}
+.rv-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  background: var(--rv-cover-bg, var(--card));
+  pointer-events: none;
+  translate: 101% 0;
+  transition: translate 0.6s var(--motion-quart) var(--rv-cover-delay, 0.8s);
+}
+.slant-plane {
+  transition: clip-path 1.5s var(--motion-plane) 0.2s;
+}
+
+/* Hidden states, only while the area waits to be shown. An element may be
+   inside the area or be the area itself (a card that reveals on its own). */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  [data-reveal]:not([data-shown]) .slant-plane {
+    clip-path: polygon(
+      calc(100% - 22rem) 0,
+      100% 0,
+      100% 0,
+      calc(100% - 22rem) 0
+    );
+  }
+  [data-reveal]:not([data-shown])
+    :is(.rv-mark, .rv-en, .rv-title, .rv-text, .rv-up, .rv-side),
+  :is(.rv-mark, .rv-en, .rv-title, .rv-text, .rv-up, .rv-side):is(
+      [data-reveal]:not([data-shown])
+    ) {
+    opacity: 0;
+    translate: var(--rv-from);
+  }
+  [data-reveal]:not([data-shown]) .rv-cover::after,
+  .rv-cover:is([data-reveal]:not([data-shown]))::after {
+    translate: 0 0;
+  }
+}
+
+/* ---- 3. Page change -------------------------------------------------------
+   Three pale bands leaning "/" wipe across left to right, one after
+   another, until they cover the screen; the next page is put in place
+   underneath and the bands wipe on off to the right. The layer is twice
+   the viewport each way so the tilted bands still reach every corner. */
+.page-cover {
+  position: fixed;
+  top: -50vh;
+  left: -50vw;
+  z-index: 100;
+  display: flex;
+  width: 200vw;
+  height: 200vh;
+  rotate: 15deg;
+  pointer-events: none;
+  visibility: hidden;
+}
+.page-cover span {
+  flex: 1;
+  background: var(--surface);
+  clip-path: inset(0 100% 0 0);
+}
+.page-cover[data-state="cover"],
+.page-cover[data-state="reveal"] {
+  visibility: visible;
+}
+.page-cover[data-state="cover"] {
+  pointer-events: auto;
+}
+.page-cover[data-state="cover"] span {
+  clip-path: inset(0);
+  transition: clip-path 0.45s var(--motion-swing);
+}
+.page-cover[data-state="reveal"] span {
+  clip-path: inset(0 0 0 100%);
+  transition: clip-path 0.45s var(--motion-swing);
+}
+.page-cover span:nth-child(2) {
+  transition-delay: 0.1s;
+}
+.page-cover span:nth-child(3) {
+  transition-delay: 0.2s;
+}
+
+/* ---- 4. Always moving -------------------------------------------------------
+   Thin lines leaning "/" drift slowly back and forth behind the page,
+   each between its own --x0 and --x1 at its own pace. They sit under
+   every section, so only the open white areas show them. */
+.drift-lines {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  animation: op-fade 5s var(--motion-plane) 0.3s both;
+}
+.drift-lines span {
+  position: absolute;
+  top: -15vh;
+  left: 0;
+  width: 1px;
+  height: 130vh;
+  background: var(--line);
+  rotate: 15deg;
+  translate: var(--x0) 0;
+  animation: drift var(--t, 60s) ease-in-out infinite alternate;
+}
+@keyframes drift {
+  to {
+    translate: var(--x1) 0;
+  }
+}
+
+/* The hero's "SCROLL" line: a short bright segment runs down it. */
+.scroll-flow {
+  animation: scroll-flow 2.4s var(--motion-swing) infinite;
+}
+@keyframes scroll-flow {
+  0% {
+    translate: 0 -100%;
+  }
+  70%,
+  100% {
+    translate: 0 100%;
+  }
+}
+
+/* ---- 5. Hover --------------------------------------------------------------
+   Unlayered so they win over the colour utilities on the same element. */
+@media (hover: hover) {
+  .btn-fill:hover {
+    color: var(--btn);
+  }
+  .btn-fill:hover::after {
+    width: 250%;
+  }
+  .btn-fill:hover .btn-arrow {
+    translate: 0.625rem 0;
+  }
+}
+
+/* ---- Reduced motion ---------------------------------------------------------
+   Everything lands in its final state at once: openings and transitions
+   finish immediately, looping motion stops after one (instant) round, and
+   the reveal and page-cover rules above never apply. */
+@media (prefers-reduced-motion: reduce) {
+  .site *,
+  .site *::before,
+  .site *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
 }

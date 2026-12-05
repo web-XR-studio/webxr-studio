@@ -24,6 +24,9 @@ export function LineArrow({ className }: { className?: string }) {
 /**
  * 黒い四角のボタン。英字なら大文字・広い字間で組み、右端に線の矢印を置く。
  * 角は丸めず、下に影を落とす。ダークテーマでは白黒が入れ替わる。
+ *
+ * ホバーで、左下の外から白い円が広がってボタンを塗りつぶし、文字と矢印が
+ * 黒に変わって矢印が右へ動く（globals.css の .btn-fill）。
  */
 export function BoxLink({
   href,
@@ -38,12 +41,12 @@ export function BoxLink({
     <Link
       href={href}
       className={cn(
-        "inline-flex min-h-[3.25rem] min-w-[13rem] items-center justify-between gap-6 bg-btn px-6 py-3 font-display text-[0.95rem] font-semibold uppercase leading-snug tracking-[0.2em] text-on-btn shadow-btn hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink",
+        "btn-fill inline-flex min-h-[3.25rem] min-w-[13rem] items-center justify-between gap-6 bg-btn px-6 py-3 font-display text-[0.95rem] font-semibold uppercase leading-snug tracking-[0.2em] text-on-btn shadow-btn focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink",
         className,
       )}
     >
       <span>{children}</span>
-      <LineArrow />
+      <LineArrow className="btn-arrow" />
     </Link>
   );
 }

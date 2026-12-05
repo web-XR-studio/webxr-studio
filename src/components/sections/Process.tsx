@@ -1,11 +1,13 @@
 import { Section } from "@/components/ui/Section";
 import { LineArrow } from "@/components/ui/SectionLink";
+import { stagger } from "@/lib/motion";
 
 /**
  * PROCESS — 開発の流れ。
  *
  * ご相談から運用までの6工程を、白いカードで3列（狭い画面は1列）に並べる。
- * 各カードの右下の線の矢印で、次の工程へ進むことを示す。
+ * 各カードの右下の線の矢印で、次の工程へ進むことを示す。カードは画面に
+ * 入ると1枚ずつ下から現れる（横の列ごとに少しずらす）。
  */
 const STEPS: { en: string; title: string; body: string }[] = [
   {
@@ -51,7 +53,12 @@ export function Process() {
     >
       <ol className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
         {STEPS.map(({ en, title, body }, i) => (
-          <li key={en} className="relative flex flex-col bg-card px-7 pb-7 pt-8 shadow-card">
+          <li
+            key={en}
+            data-reveal
+            className="rv-up relative flex flex-col bg-card px-7 pb-7 pt-8 shadow-card"
+            style={stagger(i % 3, { base: 0.4 })}
+          >
             <p
               lang="en"
               className="flex items-baseline gap-3 font-display font-bold text-ink"

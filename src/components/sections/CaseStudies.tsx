@@ -5,6 +5,7 @@ import { LineArrow, SectionLink } from "@/components/ui/SectionLink";
 import { AvatarFallback } from "@/components/ui/AvatarFallback";
 import type { Portfolio } from "@/db/schema";
 import { cn } from "@/lib/utils";
+import { stagger } from "@/lib/motion";
 
 /**
  * お客様事例の一覧。カードをクリックすると個別ページ（/case-study/[id]）へ遷移する。
@@ -12,6 +13,9 @@ import { cn } from "@/lib/utils";
  * カード: 上に画像、下の白い面に 業界 / 案件名 / お客様の声（抜粋）/
  * 企業名・お名前、右下に線の矢印。技術スタックは /case-study のみ
  * （トップページは概要に絞る）。
+ *
+ * 動き: カードは1枚ずつ、画面に入ると下から上がり（横の列ごとに少しずらす）、
+ * 白い覆いが右へ抜けて現れる。ホバーで写真が少し拡大し、矢印が右へ動く。
  */
 
 /** 企業名と個人名を組み立てる。企業名が空なら個人名のみ。 */
@@ -95,14 +99,19 @@ export function CaseStudies({
           columns === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3",
         )}
       >
-        {shown.map((item) => {
+        {shown.map((item, i) => {
           const src = item.imageUrl || item.thumbnailUrl || item.workImageUrl;
           const client = clientLabel(item);
           return (
-            <li key={item.id}>
+            <li
+              key={item.id}
+              data-reveal
+              className="rv-up"
+              style={stagger(i % columns, { base: 0.4 })}
+            >
               <Link
                 href={`/case-study/${item.id}`}
-                className="flex h-full flex-col bg-card shadow-card hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
+                className="group rv-cover flex h-full flex-col bg-card shadow-card focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
               >
                 {/* 一覧のサムネイルはお客様のお写真。無ければサムネイル指定、
                     それも無ければ制作物画像を使い、いずれも無ければ既定の
@@ -122,7 +131,7 @@ export function CaseStudies({
                       alt=""
                       fill
                       sizes={sizes}
-                      className="object-contain"
+                      className="object-contain transition-transform duration-500 ease-quart group-hover:scale-110"
                     />
                   </div>
                 ) : (
@@ -152,7 +161,7 @@ export function CaseStudies({
                         <span className="block truncate">{item.industry}</span>
                       )}
                     </p>
-                    <LineArrow className="mb-1.5 text-ink" />
+                    <LineArrow className="mb-1.5 text-ink transition-transform duration-200 ease-out group-hover:translate-x-2.5" />
                   </div>
                 </div>
               </Link>

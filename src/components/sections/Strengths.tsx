@@ -1,4 +1,5 @@
 import { Section } from "@/components/ui/Section";
+import { stagger } from "@/lib/motion";
 
 /**
  * STRENGTHS — 選ばれる理由。
@@ -8,6 +9,7 @@ import { Section } from "@/components/ui/Section";
  * 新しい実績や数字は足していない。
  *
  * ページの山場として黒い面に置き、4つの強みを細い線の枠で2列に並べる。
+ * 枠は画面に入ると1つずつ下から現れる（左右の列で少しずらす）。
  */
 const STRENGTHS: { en: string; title: string; body: string }[] = [
   {
@@ -43,7 +45,12 @@ export function Strengths() {
     >
       <ol className="grid gap-5 md:grid-cols-2 md:gap-8">
         {STRENGTHS.map(({ en, title, body }, i) => (
-          <li key={en} className="border border-on-stage/20 px-7 py-9 sm:px-10 sm:py-11">
+          <li
+            key={en}
+            data-reveal
+            className="rv-up border border-on-stage/20 px-7 py-9 sm:px-10 sm:py-11"
+            style={stagger(i % 2, { base: 0.4 })}
+          >
             <div className="flex items-baseline gap-5">
               <span
                 aria-hidden

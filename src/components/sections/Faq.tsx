@@ -2,10 +2,11 @@ import { Section, SectionHeading, SlantPlane } from "@/components/ui/Section";
 import type { Faq as FaqItem } from "@/db/schema";
 import { BoxLink } from "@/components/ui/SectionLink";
 import { cn } from "@/lib/utils";
+import { stagger } from "@/lib/motion";
 
 /**
  * よくある質問。<details> の開閉をそのまま使うので JS は要らない。開閉は
- * その場で切り替わる（動きは付けない）。
+ * その場で切り替わる。質問の枠は、画面に入ると1つずつ下から現れる。
  */
 export function Faq({
   faqs,
@@ -19,8 +20,13 @@ export function Faq({
 
   const list = (
     <div className={cn("space-y-4", !showHeader && "mx-auto max-w-4xl")}>
-      {faqs.map((f) => (
-        <details key={f.id} className="group bg-card shadow-card">
+      {faqs.map((f, i) => (
+        <details
+          key={f.id}
+          data-reveal
+          className="group rv-up bg-card shadow-card"
+          style={stagger(i % 5, { base: 0.4, step: 0.08 })}
+        >
           <summary className="flex cursor-pointer list-none items-center gap-5 px-6 py-5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink sm:gap-6 sm:px-8 sm:py-6">
             <span
               aria-hidden
@@ -69,6 +75,7 @@ export function Faq({
   return (
     <section
       id="faq"
+      data-reveal
       className="relative isolate scroll-mt-6 overflow-clip px-5 py-24 sm:px-8 sm:py-32"
     >
       <SlantPlane />
@@ -79,7 +86,7 @@ export function Faq({
             title="よくある質問"
             description="お問い合わせの前に、よくいただくご質問をまとめました。"
           />
-          <div className="mt-10">
+          <div className="rv-text mt-10 [--rv-delay:0.6s]">
             <BoxLink href="/faq">
               VIEW MORE
               <span className="sr-only">：よくある質問をすべて見る</span>

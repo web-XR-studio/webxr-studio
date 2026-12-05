@@ -44,7 +44,7 @@ export default async function CompanyPage() {
         title="企業理念"
       >
         <div className="mx-auto grid max-w-5xl gap-6 text-left md:grid-cols-2">
-          <div className="border border-on-stage/20 p-8 sm:p-12">
+          <div className="rv-up border border-on-stage/20 p-8 sm:p-12">
             <p
               lang="en"
               className="font-display text-xl font-bold tracking-[0.2em] text-mark"
@@ -60,7 +60,7 @@ export default async function CompanyPage() {
           </div>
 
           {company?.mission && (
-            <div className="border border-on-stage/20 p-8 sm:p-12">
+            <div className="rv-up border border-on-stage/20 p-8 sm:p-12 [--rv-delay:0.65s]">
               <p
                 lang="en"
                 className="font-display text-xl font-bold tracking-[0.2em] text-mark"

@@ -6,6 +6,7 @@ import { CloudUpload } from "lucide-react";
 import { Section } from "@/components/ui/Section";
 import { LineArrow } from "@/components/ui/SectionLink";
 import { cn } from "@/lib/utils";
+import { stagger } from "@/lib/motion";
 
 type Status = "idle" | "sending" | "success" | "error";
 
@@ -187,14 +188,18 @@ function ContactForm({
       }
     >
       <div className="mx-auto max-w-3xl text-left">
-        <p className="jp-phrase text-sm leading-[2.1] text-ink-soft">
+        <p className="rv-text jp-phrase text-sm leading-[2.1] text-ink-soft">
           プロジェクトのご相談、技術的なお悩み、既存システムの改善など、どんな内容でもお気軽にどうぞ。担当者より折り返しご連絡いたします。
         </p>
 
         {/* お問い合わせの流れ。 */}
         <ol className="mt-10 grid gap-4 sm:grid-cols-3">
           {FLOW.map((f, i) => (
-            <li key={f.title} className="bg-card px-6 py-6 shadow-card">
+            <li
+              key={f.title}
+              className="rv-up bg-card px-6 py-6 shadow-card"
+              style={stagger(i, { base: 0.6 })}
+            >
               <p
                 lang="en"
                 className="flex items-baseline gap-2 font-display font-bold text-ink"
@@ -215,7 +220,8 @@ function ContactForm({
         <form
           ref={formRef}
           onSubmit={onSubmit}
-          className="mt-10 bg-card p-6 shadow-card sm:p-12"
+          data-reveal
+          className="rv-up mt-10 bg-card p-6 shadow-card [--rv-delay:0.3s] sm:p-12"
         >
           <fieldset className="space-y-6 border-0 p-0">
             <div className="grid gap-6 sm:grid-cols-2">
@@ -423,10 +429,10 @@ function ContactForm({
               <button
                 type="submit"
                 disabled={status === "sending"}
-                className="inline-flex min-h-[3.25rem] w-full items-center justify-between gap-6 bg-btn px-6 py-3 text-sm font-bold tracking-[0.2em] text-on-btn shadow-btn hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink disabled:pointer-events-none disabled:opacity-50 sm:w-auto sm:min-w-[13rem]"
+                className="btn-fill inline-flex min-h-[3.25rem] w-full items-center justify-between gap-6 bg-btn px-6 py-3 text-sm font-bold tracking-[0.2em] text-on-btn shadow-btn focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink disabled:pointer-events-none disabled:opacity-50 sm:w-auto sm:min-w-[13rem]"
               >
                 {status === "sending" ? "送信中..." : "送信する"}
-                <LineArrow />
+                <LineArrow className="btn-arrow" />
               </button>
             </div>
           </fieldset>
@@ -468,7 +474,7 @@ function ContactForm({
             <button
               type="button"
               onClick={closeSuccess}
-              className="mt-6 w-full bg-btn px-6 py-3 text-sm font-bold tracking-[0.2em] text-on-btn hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
+              className="btn-fill mt-6 w-full bg-btn px-6 py-3 text-sm font-bold tracking-[0.2em] text-on-btn focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
             >
               閉じる
             </button>

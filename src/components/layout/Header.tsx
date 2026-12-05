@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, type CSSProperties } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Logo } from "@/components/brand/Logo";
@@ -28,6 +28,10 @@ function isCurrent(pathname: string, href: string) {
  *
  * ロゴは常に白地の上（左上）。ナビはトップページではヒーローの黒い面の
  * 上に乗るので白、下層ページでは白地の上なので黒にする。
+ *
+ * 動き: トップページでは、ヒーローが組み上がるのに合わせて遅れて現れる
+ * （op-header）。ナビはホバーで文字の下に線が左から伸びる。狭い画面の
+ * メニューは右から滑り込み、項目が順に現れる。
  */
 export function Header() {
   const pathname = usePathname();
@@ -60,7 +64,12 @@ export function Header() {
 
   return (
     <header className="absolute inset-x-0 top-0 z-40 px-5 sm:px-8">
-      <div className="mx-auto flex h-20 w-full max-w-6xl items-center justify-between gap-6 lg:h-[8.75rem]">
+      <div
+        className={cn(
+          "mx-auto flex h-20 w-full max-w-6xl items-center justify-between gap-6 lg:h-[8.75rem]",
+          onBlack && "op-header",
+        )}
+      >
         <Logo
           className="text-ink"
           markClassName="h-8 w-8 lg:h-10 lg:w-10"
@@ -80,7 +89,7 @@ export function Header() {
                       title={item.label}
                       aria-current={current ? "page" : undefined}
                       className={cn(
-                        "relative block py-2 font-display text-[0.95rem] font-bold uppercase leading-none tracking-[0.25em] hover:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current",
+                        "relative block py-2 font-display text-[0.95rem] font-bold uppercase leading-none tracking-[0.25em] before:absolute before:bottom-0 before:left-0 before:h-0.5 before:w-0 before:bg-current before:transition-[width] before:duration-200 before:ease-swing hover:before:w-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current",
                         navColor,
                       )}
                     >
@@ -101,7 +110,7 @@ export function Header() {
 
           <ThemeToggle
             className={cn(
-              "inline-flex h-11 w-11 hover:opacity-60 focus-visible:outline-2 focus-visible:outline-current xl:ml-4",
+              "inline-flex h-11 w-11 transition-opacity duration-200 hover:opacity-60 focus-visible:outline-2 focus-visible:outline-current xl:ml-4",
               navColor,
             )}
           />
@@ -131,7 +140,7 @@ export function Header() {
       <div
         id="mobile-menu"
         hidden={!open}
-        className="fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-[#111] px-5 text-white sm:px-8 xl:hidden"
+        className="menu-panel fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-[#111] px-5 text-white sm:px-8 xl:hidden"
       >
         <div className="flex h-20 items-center justify-between">
           <Logo
@@ -153,10 +162,14 @@ export function Header() {
 
         <nav aria-label="メインメニュー" className="pb-10 pt-6">
           <ul>
-            {NAV.map((item) => {
+            {NAV.map((item, i) => {
               const current = isCurrent(pathname, item.href);
               return (
-                <li key={item.en} className="border-b border-white/15">
+                <li
+                  key={item.en}
+                  className="menu-item border-b border-white/15"
+                  style={{ "--i": i } as CSSProperties}
+                >
                   <Link
                     href={item.href}
                     onClick={() => setOpen(false)}

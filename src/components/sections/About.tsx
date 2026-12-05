@@ -3,6 +3,7 @@ import Link from "next/link";
 import { SectionHeading, SlantPlane } from "@/components/ui/Section";
 import { LineArrow } from "@/components/ui/SectionLink";
 import { EXPERIENCE } from "@/lib/company-facts";
+import { stagger } from "@/lib/motion";
 
 /**
  * ABOUT US — an intro statement, years of experience per domain, and (on
@@ -34,13 +35,14 @@ const LINKS = [
 
 /**
  * 入口のカード。左に小さな日本語・大きな英字・線の矢印、右に斜めに
- * 切った写真。
+ * 切った写真。ホバーで写真が少し拡大し、矢印が右へ動く。現れるときは
+ * 白い覆いが右へ抜ける。
  */
 function LinkCard({ href, label, en, image }: (typeof LINKS)[number]) {
   return (
     <Link
       href={href}
-      className="relative grid min-h-[9.5rem] grid-cols-[minmax(0,1fr)_42%] bg-card shadow-card hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
+      className="group rv-cover relative grid min-h-[9.5rem] grid-cols-[minmax(0,1fr)_42%] bg-card shadow-card focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
     >
       <span className="flex flex-col px-6 py-6 sm:px-8">
         <span className="text-xs font-bold tracking-[0.1em] text-ink">
@@ -52,7 +54,7 @@ function LinkCard({ href, label, en, image }: (typeof LINKS)[number]) {
         >
           {en}
         </span>
-        <LineArrow className="mt-auto pt-6 text-ink" />
+        <LineArrow className="mt-auto pt-6 text-ink transition-transform duration-200 ease-out group-hover:translate-x-2.5" />
       </span>
       <span className="relative block [clip-path:polygon(34%_0,100%_0,100%_100%,0_100%)]">
         <Image
@@ -60,18 +62,18 @@ function LinkCard({ href, label, en, image }: (typeof LINKS)[number]) {
           alt=""
           fill
           sizes="(min-width: 1024px) 10rem, 40vw"
-          className="object-cover"
+          className="object-cover transition-transform duration-500 ease-quart group-hover:scale-110"
         />
       </span>
     </Link>
   );
 }
 
-/** 各領域の経験年数。大きな数字を4つ横に並べる。 */
+/** 各領域の経験年数。大きな数字を4つ横に並べる。順に下から現れる。 */
 function Numbers() {
   return (
-    <div className="mt-20">
-      <p className="flex items-center gap-4 text-xs font-bold tracking-[0.14em] text-ink">
+    <div data-reveal className="mt-20">
+      <p className="rv-text flex items-center gap-4 text-xs font-bold tracking-[0.14em] text-ink [--rv-delay:0.2s]">
         各領域の経験年数
         <span aria-hidden className="h-px w-16 bg-ink" />
         <span lang="en" className="font-display text-sm tracking-[0.2em] text-muted">
@@ -79,8 +81,12 @@ function Numbers() {
         </span>
       </p>
       <dl className="mt-8 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
-        {EXPERIENCE.map((e) => (
-          <div key={e.key} className="flex flex-col bg-card px-6 py-7 shadow-card sm:px-8">
+        {EXPERIENCE.map((e, i) => (
+          <div
+            key={e.key}
+            className="rv-up flex flex-col bg-card px-6 py-7 shadow-card sm:px-8"
+            style={stagger(i, { base: 0.3 })}
+          >
             <dt className="order-last mt-3 text-sm font-bold text-ink">
               {e.label}
             </dt>
@@ -107,11 +113,17 @@ function Numbers() {
   );
 }
 
-/** 締めの「ひとつの窓口、多様な専門性」。/about のみ。黒い面と斜めの写真。 */
+/**
+ * 締めの「ひとつの窓口、多様な専門性」。/about のみ。黒い面と斜めの写真。
+ * 文字が下から現れ、写真は黒い覆いが右へ抜けて現れる。
+ */
 function Closing() {
   return (
-    <div className="mt-24 grid bg-stage text-on-stage lg:grid-cols-[minmax(0,1fr)_40%]">
-      <div className="px-7 py-14 sm:px-12 sm:py-16">
+    <div
+      data-reveal
+      className="mt-24 grid bg-stage text-on-stage lg:grid-cols-[minmax(0,1fr)_40%]"
+    >
+      <div className="rv-text px-7 py-14 sm:px-12 sm:py-16 [--rv-delay:0.3s]">
         <p
           lang="en"
           className="font-display text-sm font-bold uppercase tracking-[0.25em] text-mark"
@@ -134,7 +146,7 @@ function Closing() {
           </p>
         </div>
       </div>
-      <div className="relative min-h-[14rem] lg:[clip-path:polygon(22%_0,100%_0,100%_100%,0_100%)]">
+      <div className="rv-cover relative min-h-[14rem] [--rv-cover-bg:var(--stage)] [--rv-cover-delay:0.6s] lg:[clip-path:polygon(22%_0,100%_0,100%_100%,0_100%)]">
         <Image
           src="/about/closing.webp"
           alt=""
@@ -163,6 +175,7 @@ export function About({
   return (
     <section
       id="about"
+      data-reveal
       className="relative isolate scroll-mt-6 overflow-hidden px-5 py-24 sm:px-8 sm:py-32"
     >
       <SlantPlane />
@@ -171,7 +184,7 @@ export function About({
       {summary && (
         <div
           aria-hidden
-          className="absolute right-0 top-24 -z-10 hidden h-[30rem] w-[60%] overflow-hidden [clip-path:polygon(16%_0,100%_0,100%_100%,0_100%)] sm:top-32 lg:block"
+          className="rv-text absolute right-0 top-24 -z-10 hidden h-[30rem] w-[60%] [--rv-delay:0.2s] overflow-hidden [clip-path:polygon(16%_0,100%_0,100%_100%,0_100%)] sm:top-32 lg:block"
         >
           <Image
             src="/about/fv-service.webp"
@@ -194,12 +207,12 @@ export function About({
                 className="mb-12"
               />
             )}
-            <p className="text-lg font-bold leading-[1.9] tracking-[0.14em] text-ink sm:text-xl">
+            <p className="rv-title text-lg font-bold leading-[1.9] tracking-[0.14em] text-ink sm:text-xl">
               作って終わりではなく、
               <br />
               育て続けるITパートナー。
             </p>
-            <div className="mt-7 space-y-4 text-sm leading-[2.1] text-ink-soft">
+            <div className="rv-text mt-7 space-y-4 text-sm leading-[2.1] text-ink-soft">
               <p>
                 私たちは、Web・システム・アプリ・AIを専門とするエンジニア・デザイナーが集まる開発スタジオです。
               </p>
@@ -217,15 +230,20 @@ export function About({
               width={960}
               height={1117}
               sizes="(min-width: 1024px) 32rem, 90vw"
-              className="mx-auto h-auto w-full max-w-md"
+              className="rv-up mx-auto h-auto w-full max-w-md"
             />
           )}
         </div>
 
         {summary && (
           <ul className="mt-14 grid gap-6 md:grid-cols-3 lg:gap-8">
-            {LINKS.map((l) => (
-              <li key={l.href}>
+            {LINKS.map((l, i) => (
+              <li
+                key={l.href}
+                data-reveal
+                className="rv-up"
+                style={stagger(i, { base: 0.4 })}
+              >
                 <LinkCard {...l} />
               </li>
             ))}

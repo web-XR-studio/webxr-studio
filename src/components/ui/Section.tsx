@@ -25,6 +25,9 @@ export function HeadingMark({ className }: { className?: string }) {
  *
  * `Section` の中で使うほか、見出しを左の列に置く2段組のセクション
  * （FAQ・会社案内など）が単体で使う。
+ *
+ * 動き: 外側の現れる範囲（data-reveal）が画面に入ると、斜線と英字が左から、
+ * 日本語の見出しと説明が少し下から順に現れる（rv-*、globals.css）。
  */
 export function SectionHeading({
   eyebrow,
@@ -63,18 +66,19 @@ export function SectionHeading({
               外へ出し、英字の頭を本文の左端に揃える。 */}
           <HeadingMark
             className={cn(
+              "rv-mark",
               !centered &&
                 "min-[85rem]:absolute min-[85rem]:-left-[0.85em] min-[85rem]:top-[-0.2em]",
             )}
           />
-          <span>{eyebrow}</span>
+          <span className="rv-en">{eyebrow}</span>
         </p>
       )}
       {title && (
         <h2
           id={titleId}
           className={cn(
-            "text-sm font-bold tracking-[0.12em] sm:text-[0.95rem]",
+            "rv-title text-sm font-bold tracking-[0.12em] sm:text-[0.95rem]",
             eyebrow && "mt-4",
             onStage ? "text-on-stage" : "text-ink",
           )}
@@ -85,7 +89,7 @@ export function SectionHeading({
       {description && (
         <p
           className={cn(
-            "jp-phrase text-sm leading-[2] sm:text-[0.95rem]",
+            "rv-text jp-phrase text-sm leading-[2] sm:text-[0.95rem]",
             (eyebrow || title) && "mt-7",
             centered && "mx-auto max-w-2xl",
             onStage ? "text-on-stage/75" : "text-ink-soft",
@@ -101,7 +105,7 @@ export function SectionHeading({
 /**
  * 見出しの背後に敷く、淡いグレーの大きな平行四辺形「/」（幅 22rem・約15°
  * の傾き）。セクションの上端近くから下へ伸ばす。left は見出しの背後、
- * right は右の列の背後。
+ * right は右の列の背後。現れる範囲の中では、上からゆっくり開いて現れる。
  */
 export function SlantPlane({
   side = "left",
@@ -133,6 +137,9 @@ export function SlantPlane({
  * - "stage":   黒。強み・企業理念など、ページの山場に使う
  *
  * plane: 見出しの背後の淡い斜めの面を、左右どちらに敷くか（省略で敷かない）。
+ *
+ * セクション全体が現れる範囲（data-reveal）。中の要素に rv-up などを付けると、
+ * 見出しに続いて現れる。
  */
 export function Section({
   id,
@@ -162,6 +169,7 @@ export function Section({
   return (
     <section
       id={id}
+      data-reveal
       className={cn(
         "relative isolate scroll-mt-6 overflow-hidden px-5 py-24 sm:px-8 sm:py-32",
         tone === "muted" && "bg-surface",

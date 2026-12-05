@@ -1,6 +1,7 @@
 import Image, { type StaticImageData } from "next/image";
 import { Section } from "@/components/ui/Section";
 import { BoxLink, LineArrow } from "@/components/ui/SectionLink";
+import { stagger } from "@/lib/motion";
 import serviceWeb from "@/assets/photos/service-web.webp";
 import serviceSystem from "@/assets/photos/service-system.webp";
 import serviceApp from "@/assets/photos/service-app.webp";
@@ -400,11 +401,16 @@ function Label({ en, children }: { en: string; children: React.ReactNode }) {
   );
 }
 
+/**
+ * /service の本文。動き: 導入文に続いて4領域の目次のカードが順に現れ、
+ * 領域ごとの大きなカードは画面に入ると1枚ずつ下から上がり、写真が白い
+ * 覆いの抜けとともに現れる。ONE-STOP の枠も順に現れる。
+ */
 export function ServiceDetail() {
   return (
     <>
       <Section id="services" plane="left">
-        <div className="max-w-3xl">
+        <div className="rv-text max-w-3xl">
           <p className="text-lg font-bold leading-[1.9] tracking-[0.12em] text-ink sm:text-xl">
             株式会社WEB-XR.studioは、Web制作・システム開発・アプリ開発・AI開発の4つの専門領域を、ワンストップでご提供しています。
           </p>
@@ -417,10 +423,10 @@ export function ServiceDetail() {
         <nav aria-label="サービス一覧" className="mt-14">
           <ul className="grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-6">
             {DOMAINS.map((d, i) => (
-              <li key={d.slug}>
+              <li key={d.slug} className="rv-up" style={stagger(i, { base: 0.6 })}>
                 <a
                   href={`#${d.slug}`}
-                  className="flex h-full flex-col bg-card px-5 pb-5 pt-6 shadow-card hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink sm:px-6"
+                  className="flex h-full flex-col bg-card px-5 pb-5 pt-6 shadow-card transition-opacity duration-300 hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink sm:px-6"
                 >
                   <span
                     lang="en"
@@ -445,7 +451,8 @@ export function ServiceDetail() {
               key={d.en}
               // トップページのサービス紹介・フッターからの着地点。
               id={d.slug}
-              className="scroll-mt-8 bg-card shadow-card"
+              data-reveal
+              className="rv-up scroll-mt-8 bg-card shadow-card [--rv-cover-delay:0.5s] [--rv-delay:0.2s]"
             >
               <header className="grid lg:grid-cols-[minmax(0,1fr)_44%]">
                 <div className="px-7 pb-10 pt-9 sm:px-12 sm:pt-12">
@@ -472,7 +479,7 @@ export function ServiceDetail() {
                     </BoxLink>
                   </div>
                 </div>
-                <div className="relative order-first aspect-[16/9] lg:order-none lg:aspect-auto lg:min-h-[20rem] lg:[clip-path:polygon(22%_0,100%_0,100%_100%,0_100%)]">
+                <div className="rv-cover relative order-first aspect-[16/9] lg:order-none lg:aspect-auto lg:min-h-[20rem] lg:[clip-path:polygon(22%_0,100%_0,100%_100%,0_100%)]">
                   <Image
                     src={d.image}
                     alt=""
@@ -541,7 +548,11 @@ export function ServiceDetail() {
       >
         <ol className="grid gap-4 text-left sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
           {ONE_STOP.map((o, i) => (
-            <li key={o.en} className="relative border border-on-stage/20 px-7 py-8">
+            <li
+              key={o.en}
+              className="rv-up relative border border-on-stage/20 px-7 py-8"
+              style={stagger(i, { base: 0.5 })}
+            >
               <p
                 lang="en"
                 className="font-display text-[2rem] font-bold leading-none tracking-[0.14em]"
@@ -564,7 +575,7 @@ export function ServiceDetail() {
           ))}
         </ol>
 
-        <p className="mx-auto mt-14 max-w-3xl text-base font-bold leading-[2] tracking-[0.1em] sm:text-lg">
+        <p className="rv-text mx-auto mt-14 max-w-3xl text-base font-bold leading-[2] tracking-[0.1em] [--rv-delay:0.9s] sm:text-lg">
           企業の「やりたいこと」を起点に、必要な技術を組み合わせ、
           <br className="hidden sm:block" />
           最適なデジタルソリューションを提供します。

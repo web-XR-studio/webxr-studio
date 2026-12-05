@@ -1,11 +1,14 @@
 import { Section } from "@/components/ui/Section";
 import { TechChip } from "@/components/ui/TechIcon";
+import { stagger } from "@/lib/motion";
 
 /**
  * TECHNOLOGY — 扱う技術を、領域ごとにまとめて並べる。
  *
  * ロゴ（simple-icons）はサーバーで描く。クライアントに読み込むとアイコン集
  * ごと送ることになり非常に重い。
+ *
+ * 領域ごとの行は、画面に入ると1行ずつ下から現れる。
  */
 const GROUPS: { en: string; label: string; items: string[] }[] = [
   {
@@ -106,7 +109,9 @@ export function TechStack() {
         {GROUPS.map((g) => (
           <div
             key={g.en}
-            className="grid gap-4 lg:grid-cols-[11rem_minmax(0,1fr)] lg:gap-10"
+            data-reveal
+            className="rv-up grid gap-4 lg:grid-cols-[11rem_minmax(0,1fr)] lg:gap-10"
+            style={stagger(0, { base: 0.3 })}
           >
             <h3 className="flex items-baseline gap-3 border-t border-ink pt-4 lg:block">
               <span

@@ -12,7 +12,8 @@ import { BoxLink } from "@/components/ui/SectionLink";
  * 混在させない。
  *
  * 表は白い大きなカードに入れ、各行はラベルの上に濃い線、値の上に淡い線を
- * 引く。
+ * 引く。見出しに続いてカードが下から現れる（トップページでは写真も、地の
+ * 色の覆いが右へ抜けて現れる）。
  */
 
 // 国税庁 法人番号公表サイトの登記情報。DB に対応する項目がなく、変更も
@@ -163,7 +164,7 @@ export async function CompanyProfile({
         title={title}
         description={description}
       >
-        {card}
+        <div className="rv-up">{card}</div>
       </Section>
     );
   }
@@ -173,6 +174,7 @@ export async function CompanyProfile({
   return (
     <section
       id="profile"
+      data-reveal
       className="relative isolate scroll-mt-6 overflow-hidden px-5 py-24 sm:px-8 sm:py-32"
     >
       <SlantPlane />
@@ -184,7 +186,7 @@ export async function CompanyProfile({
             description={description}
           />
           {/* 本社ビルの写真ではなく、オフィス街のイメージ。右端を斜めに切る。 */}
-          <div className="relative mt-12 hidden aspect-[4/5] cut-r lg:block">
+          <div className="rv-cover relative mt-12 hidden aspect-[4/5] cut-r [--rv-cover-bg:var(--background)] [--rv-cover-delay:0.6s] lg:block">
             <Image
               src="/about/fv-company.webp"
               alt=""
@@ -196,7 +198,7 @@ export async function CompanyProfile({
             />
           </div>
         </div>
-        <div>
+        <div className="rv-up">
           {card}
           <div className="relative -mt-[1.625rem] flex justify-center">
             <BoxLink href="/company">

@@ -10,6 +10,9 @@ type Crumb = { label: string; href: string };
  * 右寄せで、左端を斜めに切り、黒い面の右下に重ねる。
  *
  * パンくずは同じ内容を構造化データ（BreadcrumbList）でも出す。
+ *
+ * 読み込み時に、黒い面が左から滑り込み、中の文字が少し下から現れ、
+ * 最後に写真が下から上がってくる（globals.css の op-banner など）。
  */
 export function PageHero({
   en,
@@ -45,8 +48,8 @@ export function PageHero({
     <section className="relative pt-20 lg:pt-[8.75rem]">
       {/* 黒い面。文字の左端は、下のセクションの本文の左端に揃える
           （中身の幅 72rem を画面の中央に置いたときの左端）。 */}
-      <div className="banner-black relative bg-stage text-on-stage md:w-[78%] lg:w-[76%]">
-        <div className="flex min-h-[17rem] flex-col px-5 pb-8 pt-14 sm:px-8 sm:pt-20 md:min-h-[20.5rem] md:pr-[12%] md:pl-[max(2rem,calc((100vw-72rem)/2))]">
+      <div className="banner-black op-banner relative bg-stage text-on-stage md:w-[78%] lg:w-[76%]">
+        <div className="op-banner-text flex min-h-[17rem] flex-col px-5 pb-8 pt-14 sm:px-8 sm:pt-20 md:min-h-[20.5rem] md:pr-[12%] md:pl-[max(2rem,calc((100vw-72rem)/2))]">
           <p
             lang="en"
             aria-hidden
@@ -95,7 +98,7 @@ export function PageHero({
 
       {image && (
         // 黒い面の右下に重ねる写真。左端を斜めに切る。
-        <div className="relative z-10 -mt-8 ml-auto aspect-[16/9] w-[88%] [clip-path:polygon(12%_0,100%_0,100%_100%,0_100%)] md:-mt-[9.5rem] md:aspect-auto md:h-[16.25rem] md:w-[50%] md:[clip-path:polygon(10%_0,100%_0,100%_100%,0_100%)] lg:w-[47%]">
+        <div className="op-photo relative z-10 -mt-8 ml-auto aspect-[16/9] w-[88%] [clip-path:polygon(12%_0,100%_0,100%_100%,0_100%)] md:-mt-[9.5rem] md:aspect-auto md:h-[16.25rem] md:w-[50%] md:[clip-path:polygon(10%_0,100%_0,100%_100%,0_100%)] lg:w-[47%]">
           <Image
             src={image}
             alt=""

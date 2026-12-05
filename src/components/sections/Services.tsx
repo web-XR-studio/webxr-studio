@@ -3,6 +3,7 @@ import Link from "next/link";
 import { SectionHeading, SlantPlane } from "@/components/ui/Section";
 import { DOMAINS } from "@/components/sections/ServiceDetail";
 import { BoxLink, LineArrow } from "@/components/ui/SectionLink";
+import { stagger } from "@/lib/motion";
 
 // 広い画面での置き場所。左の列は見出しの下から、右の列は見出しと同じ
 // 高さから始め、カードを互い違いに並べる（各カードが2行ぶんを占め、1行
@@ -20,11 +21,15 @@ const PLACE = [
  * /service と同じ4領域を、写真つきの白いカードで互い違いに並べる。カード
  * 全体が /service の該当箇所へのリンクで、左下の「相談する」だけは
  * お問い合わせ（対応サービスを選択済み）へ飛ぶ。
+ *
+ * 動き: カードは1枚ずつ、画面に入ると下から上がり、白い覆いが右へ抜けて
+ * 中身が現れる。ホバーで写真が少し拡大し、右下の矢印が右へ動く。
  */
 export function Services() {
   return (
     <section
       id="services"
+      data-reveal
       className="relative isolate scroll-mt-6 overflow-hidden px-5 py-24 sm:px-8 sm:py-32"
     >
       <SlantPlane />
@@ -42,16 +47,18 @@ export function Services() {
             return (
               <article
                 key={d.slug}
-                className={`relative grid self-start bg-card shadow-card sm:min-h-[22.5rem] sm:grid-cols-[44%_minmax(0,1fr)] ${PLACE[i]}`}
+                data-reveal
+                style={stagger(i % 2, { base: 0.4, step: 0.15 })}
+                className={`group rv-up rv-cover relative grid self-start bg-card shadow-card sm:min-h-[22.5rem] sm:grid-cols-[44%_minmax(0,1fr)] ${PLACE[i]}`}
               >
-                <div className="relative aspect-[16/9] sm:aspect-auto sm:[clip-path:polygon(0_0,100%_0,70%_100%,0_100%)]">
+                <div className="relative aspect-[16/9] overflow-hidden sm:aspect-auto sm:[clip-path:polygon(0_0,100%_0,70%_100%,0_100%)]">
                   <Image
                     src={d.image}
                     alt=""
                     fill
                     sizes="(min-width: 1024px) 15rem, (min-width: 640px) 44vw, 100vw"
                     placeholder="blur"
-                    className="object-cover"
+                    className="object-cover transition-transform duration-500 ease-quart group-hover:scale-110"
                   />
                 </div>
 
@@ -63,7 +70,7 @@ export function Services() {
                   <Link
                     href={`/service#${d.slug}`}
                     lang="en"
-                    className="mt-4 font-display text-[1.75rem] font-bold uppercase leading-[1.1] tracking-[0.12em] text-ink after:absolute after:inset-0 hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink sm:text-[1.9rem]"
+                    className="mt-4 font-display text-[1.75rem] font-bold uppercase leading-[1.1] tracking-[0.12em] text-ink after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink sm:text-[1.9rem]"
                   >
                     {first}
                     <br />
@@ -81,7 +88,7 @@ export function Services() {
                     >
                       このサービスを相談する
                     </Link>
-                    <LineArrow className="mb-1 text-ink" />
+                    <LineArrow className="mb-1 text-ink transition-transform duration-200 ease-out group-hover:translate-x-2.5" />
                   </div>
                 </div>
               </article>
