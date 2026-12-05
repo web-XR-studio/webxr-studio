@@ -4,7 +4,6 @@ import { useState, useEffect, useRef, type CSSProperties } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Logo } from "@/components/brand/Logo";
-import { ThemeSwitch, ThemeToggle } from "@/components/ui/ThemeToggle";
 import { cn } from "@/lib/utils";
 
 // 英字・大文字のナビ。各タブは独立したページで、トップページは同じ内容の
@@ -140,13 +139,6 @@ export function Header() {
             </ul>
           </nav>
 
-          <ThemeToggle
-            className={cn(
-              "inline-flex h-11 w-11 transition-[color,opacity] duration-500 ease-swing hover:opacity-60 focus-visible:outline-2 focus-visible:outline-current xl:ml-3",
-              navColor,
-            )}
-          />
-
           {/* 狭い画面のメニューボタン。開いている間もメニューの面より手前に
               出して、閉じるボタンとして使う。 */}
           <button
@@ -187,7 +179,7 @@ export function Header() {
         hidden={!open}
         className="menu-panel pointer-events-auto fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-[#111] px-[11vw] text-white sm:px-16 xl:hidden"
       >
-        <nav aria-label="メインメニュー" className="pb-12 pt-24">
+        <nav aria-label="メインメニュー" className="pb-16 pt-24">
           <ul className="flex flex-col gap-9 sm:gap-10">
             {NAV.map((item, i) => {
               const current = isCurrent(pathname, item.href);
@@ -219,19 +211,6 @@ export function Header() {
             })}
           </ul>
         </nav>
-
-        <div
-          className="menu-item flex items-center justify-between gap-4 border-t border-white/15 pb-14 pt-6"
-          style={{ "--i": NAV.length } as CSSProperties}
-        >
-          <p
-            lang="en"
-            className="font-display text-sm font-semibold tracking-[0.25em] text-white/70"
-          >
-            THEME
-          </p>
-          <ThemeSwitch />
-        </div>
       </div>
     </header>
   );

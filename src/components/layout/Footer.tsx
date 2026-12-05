@@ -47,8 +47,8 @@ export function Footer({ settings }: { settings: SiteSettings | null }) {
   const year = new Date().getFullYear();
 
   return (
-    // テーマに依らず黒。中の文字色も白で固定する。
-    <footer className="relative bg-[#111] px-5 text-white sm:px-8 dark:bg-black">
+    // 黒地に白の文字。
+    <footer className="relative bg-[#111] px-5 text-white sm:px-8">
       <div className="mx-auto w-full max-w-6xl pb-12 pt-16 sm:pt-20">
         {/* ロゴと紹介文。両端に斜線を添える。 */}
         <div className="relative flex flex-col items-center gap-6 px-6 text-center sm:flex-row sm:justify-center sm:gap-8 sm:px-14 sm:text-left">

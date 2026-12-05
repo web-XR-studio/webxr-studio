@@ -1,13 +1,12 @@
 import Image from "next/image";
 import { SectionHeading, SlantPlane } from "@/components/ui/Section";
 import { BoxLink } from "@/components/ui/SectionLink";
-import tokyoNight from "@/assets/photos/tokyo-night.webp";
 import tokyoDay from "@/assets/photos/tokyo-day.webp";
 
 /**
  * 写真の帯。左に打ち合わせの写真（右端を斜めに切る）、右に一段下げて
  * 東京の街並み（左端を斜めに切る）を画面の端まで置き、その間に見出しと
- * 文章を挟む。街並みは配色テーマに合わせて昼と夜を差し替える。
+ * 文章を挟む。
  *
  * 動き: 写真は地の色の覆いが右へ抜けて現れる（右の写真は一段下にあるので、
  * それ自体が画面に入ったとき）。
@@ -61,15 +60,7 @@ export function PhotoBand() {
             fill
             sizes="(min-width: 1024px) 30vw, 88vw"
             placeholder="blur"
-            className="object-cover dark:hidden"
-          />
-          <Image
-            src={tokyoNight}
-            alt=""
-            fill
-            sizes="(min-width: 1024px) 30vw, 88vw"
-            placeholder="blur"
-            className="hidden object-cover dark:block"
+            className="object-cover"
           />
         </div>
       </div>

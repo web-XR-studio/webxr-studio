@@ -39,8 +39,9 @@ const PARTS: { id: string; shape: ReactNode; l: string; r: string; drift: string
 
 /**
  * ロゴマーク（回転矢印と「XR」）を大きく描いた図。白と黒の面の境目に
- * またがって置くので、どちらの面の上でも見える1色（--hero-mark）で
- * 塗りつぶす。装飾なので読み上げない。
+ * またがって置くので、中を白、縁を黒にする（白地では黒い縁で、黒い面
+ * では白い中身で形が見える。globals.css の .hero-mark）。装飾なので
+ * 読み上げない。
  *
  * 部品ごとに同じ大きさの層を重ねる。読み込み時は部品が順に右端から開いて
  * 現れ（op-part）、スクロールでは層ごとに違う量だけずれる（mark-drift）。
@@ -56,7 +57,7 @@ function HeroMark({ className }: { className?: string }) {
         >
           <svg
             viewBox="0 0 200 200"
-            className="op-part h-full w-full fill-(--hero-mark)"
+            className="hero-mark op-part h-full w-full"
             style={
               { "--l": p.l, "--r": p.r, "--d": `${1 + i * 0.15}s` } as CSSProperties
             }
@@ -73,7 +74,7 @@ function HeroMark({ className }: { className?: string }) {
  * ファーストビュー。
  *
  * 左は白、右は斜めに切った黒い面で、黒い面には黄色の細い斜線を1本引く。
- * 中央に1色で塗ったロゴマークを大きく置き、左下に英字の積み文字・
+ * 中央に白地に黒い縁のロゴマークを大きく置き、左下に英字の積み文字・
  * 斜線・見出し（h1）と説明を並べる。右端に縦書きの「SCROLL」。
  *
  * 読み込み時に順に組み上がる（globals.css の op-*）: 黒い面が上から開き →
@@ -86,11 +87,10 @@ export function Hero({ company }: { company: Company | null }) {
 
   return (
     <section className="relative isolate overflow-hidden">
-      {/* 黒い面と黄色の線。ダークテーマでは背景が暗いので、面を一段明るい
-          グレーにして境目を残す。 */}
+      {/* 黒い面と黄色の線。 */}
       <div
         aria-hidden
-        className="hero-black op-plane absolute inset-0 -z-10 bg-[#111] dark:bg-[#2a2a2a]"
+        className="hero-black op-plane absolute inset-0 -z-10 bg-[#111]"
       />
       <svg
         aria-hidden

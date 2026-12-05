@@ -13,14 +13,12 @@
    トークンの置き場所
    - :root     … 管理画面が使う基本のトークン（accent / surface / ink /
                   line …）。管理画面の見た目を変えないよう、値はそのまま。
-   - .site     … 公開サイトの配色。(site)/layout.tsx の外枠に付けるので、
-                  公開サイトの中だけで上の値を上書きする。
-   - [data-theme="dark"] .site … ダークテーマ。<html data-theme> は
-                  ルートレイアウトのインラインスクリプトが描画前に反映する。
+   - .site     … 公開サイトの配色（白を基調にした1種類だけ）。
+                  (site)/layout.tsx の外枠に付けるので、公開サイトの中だけで
+                  上の値を上書きする。
 
    Contrast rules
-   - Light: --ink (#111) on white is 18.9:1, --muted (#6b6b6b) 5.3:1.
-   - Dark:  --ink (#f2f2f2) on #151515 is 16:1, --muted (#a6a6a6) 7.9:1.
+   - --ink (#111) on white is 18.9:1, --muted (#6b6b6b) 5.3:1.
    - The yellow (--mark) is decoration only on white (1.3:1). As text it is
      used on the black stage only (13:1).
 --------------------------------------------------------------------------- */
@@ -54,7 +52,7 @@
   --motion-plane: cubic-bezier(0.475, 0.425, 0, 0.995);
 }
 
-/* ---- Public site, light theme (the default) ----------------------------- */
+/* ---- Public site -------------------------------------------------------- */
 .site {
   --background: #ffffff;
   --surface: #f4f4f4;
@@ -69,9 +67,6 @@
   --accent-hover: #3b3b3b;
   /* The yellow of the heading slash and the hero line. */
   --mark: #f5de78;
-  /* The one colour of the big logo mark in the hero. It straddles the white
-     and the black plane, so it is a mid grey that reads on both. */
-  --hero-mark: #8c8c8c;
   /* The pale slanted plane behind section headings. */
   --slant: #f4f4f4;
   /* Black surfaces: the hero's right half, page banners, the footer. */
@@ -91,32 +86,6 @@
   letter-spacing: 0.06em;
 }
 
-/* ---- Public site, dark theme -------------------------------------------- */
-[data-theme="dark"] .site {
-  --background: #151515;
-  --surface: #1d1d1d;
-  --surface-2: #262626;
-  --card: #1f1f1f;
-  --ink: #f2f2f2;
-  --ink-soft: #d0d0d0;
-  --muted: #a6a6a6;
-  --line: #333333;
-  --accent: #f2f2f2;
-  --accent-ink: #f2f2f2;
-  --accent-hover: #d0d0d0;
-  --slant: #1c1c1c;
-  --stage: #0b0b0b;
-  --stage-deep: #000000;
-  --stage-card: #1a1a1a;
-  --btn: #f2f2f2;
-  --on-btn: #111111;
-  --shadow: 0 18px 46px rgb(0 0 0 / 0.5);
-  --shadow-strong: 0 16px 34px rgb(0 0 0 / 0.6);
-}
-/* Over-scroll past the page edge shows <body>; keep it the page colour. */
-[data-theme="dark"] body:has(.site) {
-  background: #151515;
-}
 /* The header stays fixed at the top, so in-page jumps (#service on the
    contact form, the services on /service) stop below its compact bar: the
    bar (4.375rem at most), plus the 50px a block still waiting for its
@@ -124,11 +93,6 @@
 html:has(.site) {
   scroll-padding-top: calc(4.375rem + 50px + 1rem);
 }
-
-/* `light:` / `dark:` — styles for one theme only (photo swaps, icons).
-   Colours that simply follow the theme use the tokens above instead. */
-@custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
-@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme inline {
   --color-background: var(--background);
@@ -232,6 +196,19 @@ p {
   }
   .cut-l {
     clip-path: polygon(22% 0, 100% 0, 100% 100%, 0 100%);
+  }
+
+  /* Home hero: the big logo mark. It straddles the white side and the
+     black plane, so it is white inside with a black outline: the outline
+     draws it on white, the white draws it on black. The stroke is painted
+     under the fill (paint-order), so only its outer half shows and the
+     overlap of the X and the R stays clean. */
+  .hero-mark {
+    fill: #fff;
+    stroke: var(--ink);
+    stroke-width: 5px;
+    stroke-linejoin: round;
+    paint-order: stroke;
   }
 
   /* Home hero: the black plane on the right, its left edge leaning "\"

@@ -36,7 +36,7 @@ export function FooterBanner({ phone }: { phone?: string }) {
           sizes="100vw"
           className="scale-110 object-cover blur-[6px]"
         />
-        <div className="absolute inset-0 bg-white/45 dark:bg-black/55" />
+        <div className="absolute inset-0 bg-white/45" />
       </div>
 
       <div className="mx-auto grid w-full max-w-6xl gap-6 md:grid-cols-2 md:gap-12 lg:gap-[3.125rem] lg:px-[4.6875rem]">

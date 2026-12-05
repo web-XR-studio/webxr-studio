@@ -193,7 +193,7 @@ export function About({
             sizes="60vw"
             className="scale-110 object-cover blur-[8px]"
           />
-          <div className="absolute inset-0 bg-white/25 dark:bg-black/45" />
+          <div className="absolute inset-0 bg-white/25" />
         </div>
       )}
 
