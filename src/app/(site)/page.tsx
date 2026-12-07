@@ -5,7 +5,6 @@ import { About } from "@/components/sections/About";
 import { Services } from "@/components/sections/Services";
 import { Strengths } from "@/components/sections/Strengths";
 import { Process } from "@/components/sections/Process";
-import { TechStack } from "@/components/sections/TechStack";
 import { CaseStudies } from "@/components/sections/CaseStudies";
 import { CompanyProfile } from "@/components/sections/CompanyProfile";
 import { Faq } from "@/components/sections/Faq";
@@ -18,7 +17,7 @@ export const dynamic = "force-dynamic";
 /**
  * トップページ。ヘッダーの並び（私たちについて → 会社案内 → サービス →
  * お客様事例 → よくある質問）の順に各ページの概要を置き、サービスの後ろに
- * 「選ばれる理由」「開発の流れ」「対応技術」を挟む。
+ * 「選ばれる理由」「開発の流れ」を挟む。
  *
  * ヒーローの直後に取引先の帯、「私たちについて」の後に写真の帯を挟む。
  *
@@ -49,7 +48,6 @@ export default async function HomePage() {
       <Services />
       <Strengths />
       <Process />
-      <TechStack />
       {/* 管理画面の並び順で先頭の6件。全件は /case-study に置く。 */}
       <CaseStudies
         items={portfolio}

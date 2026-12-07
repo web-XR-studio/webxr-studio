@@ -17,7 +17,7 @@
 | ORM                   | Drizzle ORM                                                                      |
 | 認証                  | パスワード + JWT（`jose`）を httpOnly Cookie に保存、Proxy で保護                |
 | 埋め込み（Embedding） | `@xenova/transformers`（`all-MiniLM-L6-v2`、384次元、ローカル生成・追加API不要） |
-| アイコン              | Lucide（`lucide-react`）、技術ロゴは Simple Icons                                |
+| アイコン              | Lucide（`lucide-react`）                                                         |
 | 写真                  | 自社の写真（`public/`）と Unsplash の写真（`src/assets/photos/`、下記クレジット） |
 
 ## セットアップ
