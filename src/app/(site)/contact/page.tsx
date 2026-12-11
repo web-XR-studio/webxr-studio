@@ -18,7 +18,7 @@ export default function ContactPage() {
         en="CONTACT"
         title="お問い合わせ"
         description="ご相談・お見積もりは無料です。お気軽にご連絡ください。"
-        image="/about/fv-contact.webp"
+        image="/about/fv-reception.webp"
       />
       <Contact showHeader={false} />
     </>

@@ -18,7 +18,7 @@
 | 認証                  | パスワード + JWT（`jose`）を httpOnly Cookie に保存、Proxy で保護                |
 | 埋め込み（Embedding） | `@xenova/transformers`（`all-MiniLM-L6-v2`、384次元、ローカル生成・追加API不要） |
 | アイコン              | Lucide（`lucide-react`）                                                         |
-| 写真                  | 自社の写真（`public/`）と Unsplash の写真（`src/assets/photos/`、下記クレジット） |
+| 写真                  | 自社の写真・生成した人物の写真・Unsplash の写真（下記クレジット）                |
 
 ## セットアップ
 
@@ -131,12 +131,13 @@ src/
       auth/              ログイン・ログアウト
       admin/             コンテンツCRUD（Proxyで保護）
       contact/           お問い合わせ送信
-  assets/photos/         Unsplash の写真（写真の帯・サービス）
+  assets/photos/         写真の帯・サービス・開発の流れ・選ばれる理由・よくある質問の写真
   components/            UI / sections / layout / admin / brand / motion（スクロールの演出・ページ切り替え・背景の線）
   db/                    Drizzle schema・接続・migrate・seed
   lib/                   auth / content / embeddings / rag / sections / slack / motion
   proxy.ts               管理エリアの認証ガード（Next.js 16 の Proxy）
-public/                  会社案内・沿革などの写真
+public/                  会社案内・沿革・下層ページの見出しなどの写真
+docs/image-prompts.md    人物の写真を生成したプロンプト
 scripts/                 画像の移行（Cloudinary）
 ```
 
@@ -146,12 +147,23 @@ Vercel などにデプロイする場合は、上記の環境変数を設定し�
 
 ## 画像のクレジット
 
-`src/assets/photos/` の写真は Unsplash から取得しました。いずれも [Unsplash License](https://unsplash.com/license)（商用利用可・クレジット表記は任意）です。
+### 生成した人物の写真
 
-| ファイル              | 用途                       | 撮影者                        | 出典                                                                                                                |
-| --------------------- | -------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `tokyo-day.webp`      | 写真の帯                   | Jaison Lin                    | [Unsplash](https://unsplash.com/photos/aerial-photography-of-red-tower-surrounded-by-buildings-during-daytime-2WHTac8jVA8) |
-| `service-web.webp`    | サービス（Web制作）        | Carriza Maiquez               | [Unsplash](https://unsplash.com/photos/a-laptop-computer-sitting-on-top-of-a-wooden-desk-RTdvy9izXvw)               |
-| `service-system.webp` | サービス（システム開発）   | Christina @ wocintechchat.com | [Unsplash](https://unsplash.com/photos/woman-in-black-top-using-surface-laptop-glRqyWJgUeY)                          |
-| `service-app.webp`    | サービス（アプリ開発）     | Balázs Kétyi                  | [Unsplash](https://unsplash.com/photos/smartphone-displaying-environmental-data-dashboard-sScmok4Iq1o)              |
-| `service-ai.webp`     | サービス（AI開発）         | Igor Omilaev                  | [Unsplash](https://unsplash.com/photos/computer-processor-chip-with-gold-pins-IsYT5rUuVcs)                           |
+次の写真は ChatGPT（画像生成）で作成しました。写っているのは実在しない人物です。社員紹介やお客様の声には使わず、場面を伝えるイメージ写真としてだけ使っています。プロンプトは [docs/image-prompts.md](docs/image-prompts.md) にあります。
+
+| ファイル                                             | 用途                                   |
+| ---------------------------------------------------- | -------------------------------------- |
+| `src/assets/photos/service-*.webp`（4枚）            | サービス（Web制作・システム・アプリ・AI） |
+| `src/assets/photos/process-*.webp`（6枚）            | 開発の流れ                             |
+| `src/assets/photos/strengths-team.webp`              | 選ばれる理由                           |
+| `src/assets/photos/faq-support.webp`                 | よくある質問（トップページ）           |
+| `public/about/fv-case-study.webp`                    | お客様事例の見出し                     |
+| `public/about/fv-reception.webp`                     | お問い合わせの見出し                   |
+
+### Unsplash の写真
+
+[Unsplash License](https://unsplash.com/license)（商用利用可・クレジット表記は任意）です。
+
+| ファイル                             | 用途     | 撮影者     | 出典                                                                                                                       |
+| ------------------------------------ | -------- | ---------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `src/assets/photos/tokyo-day.webp`   | 写真の帯 | Jaison Lin | [Unsplash](https://unsplash.com/photos/aerial-photography-of-red-tower-surrounded-by-buildings-during-daytime-2WHTac8jVA8) |

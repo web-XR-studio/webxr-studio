@@ -1,8 +1,10 @@
+import Image from "next/image";
 import { Section, SectionHeading, SlantPlane } from "@/components/ui/Section";
 import type { Faq as FaqItem } from "@/db/schema";
 import { BoxLink } from "@/components/ui/SectionLink";
 import { cn } from "@/lib/utils";
 import { stagger } from "@/lib/motion";
+import support from "@/assets/photos/faq-support.webp";
 
 /**
  * よくある質問。<details> の開閉をそのまま使うので JS は要らない。開閉は
@@ -72,6 +74,11 @@ export function Faq({
 
   // トップページ: 左に見出しと一覧への導線（スクロールしても残す）、右に
   // 質問。はみ出しの切り取りは overflow-clip（hidden だと sticky が効かない）。
+  //
+  // 質問に答える人の写真: 広い画面（xl）では質問の右に3列目として縦長で
+  // 置き、見出しと同じく残す。質問が少なくても左右の高さが釣り合う。
+  // 狭い画面では見出しと質問の間に横長で置き、2列の中くらいの幅（lg）
+  // では置く場所がないので出さない。
   return (
     <section
       id="faq"
@@ -79,7 +86,7 @@ export function Faq({
       className="relative isolate scroll-mt-6 overflow-clip px-5 py-24 sm:px-8 sm:py-32"
     >
       <SlantPlane />
-      <div className="mx-auto grid w-full max-w-6xl gap-12 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-16">
+      <div className="mx-auto grid w-full max-w-6xl gap-12 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-16 xl:grid-cols-[minmax(0,22rem)_minmax(0,1fr)_15rem] xl:gap-12">
         <div className="lg:sticky lg:top-28 lg:self-start">
           <SectionHeading
             eyebrow="FAQ"
@@ -92,6 +99,16 @@ export function Faq({
               <span className="sr-only">：よくある質問をすべて見る</span>
             </BoxLink>
           </div>
+        </div>
+        <div className="rv-cover relative aspect-[4/3] max-w-md [--rv-cover-bg:var(--background)] [--rv-cover-delay:0.8s] lg:hidden xl:sticky xl:top-28 xl:order-last xl:block xl:aspect-[4/5] xl:max-w-none xl:self-start">
+          <Image
+            src={support}
+            alt=""
+            fill
+            sizes="(min-width: 1280px) 15rem, 28rem"
+            placeholder="blur"
+            className="object-cover object-[50%_35%]"
+          />
         </div>
         {list}
       </div>

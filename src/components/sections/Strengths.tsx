@@ -1,5 +1,7 @@
-import { Section } from "@/components/ui/Section";
+import Image from "next/image";
+import { Section, SectionHeading } from "@/components/ui/Section";
 import { stagger } from "@/lib/motion";
+import team from "@/assets/photos/strengths-team.webp";
 
 /**
  * STRENGTHS — 選ばれる理由。
@@ -8,8 +10,11 @@ import { stagger } from "@/lib/motion";
  * 組み合わせ・作って終わりにしない・AI まで）を、強みとして言い直したもの。
  * 新しい実績や数字は足していない。
  *
- * ページの山場として黒い面に置き、4つの強みを細い線の枠で2列に並べる。
- * 枠は画面に入ると1つずつ下から現れる（左右の列で少しずらす）。
+ * ページの山場として黒い面に置く。見出しの右にチームの写真（左端を斜めに
+ * 切る）を添え、4つの強みを細い線の枠で2列に並べる。
+ *
+ * 動き: 写真は見出しに続いて黒い覆いが右へ抜けて現れ、枠は1つずつ下から
+ * 現れる（左右の列で少しずらす）。
  */
 const STRENGTHS: { en: string; title: string; body: string }[] = [
   {
@@ -36,13 +41,26 @@ const STRENGTHS: { en: string; title: string; body: string }[] = [
 
 export function Strengths() {
   return (
-    <Section
-      id="strengths"
-      tone="stage"
-      eyebrow="STRENGTHS"
-      title="WEB-XR.studioが選ばれる理由"
-      description="Web・システム・アプリ・AIを、ひとつの窓口で。お客様の「やりたいこと」を、技術の垣根なく形にします。"
-    >
+    <Section id="strengths" tone="stage">
+      <div className="mb-14 grid items-center gap-10 sm:mb-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] lg:gap-14">
+        <SectionHeading
+          eyebrow="STRENGTHS"
+          title="WEB-XR.studioが選ばれる理由"
+          description="Web・システム・アプリ・AIを、ひとつの窓口で。お客様の「やりたいこと」を、技術の垣根なく形にします。"
+          onStage
+          className="max-w-2xl"
+        />
+        <div className="rv-cover relative aspect-[3/2] [--rv-cover-bg:var(--stage)] [--rv-cover-delay:0.6s] lg:[clip-path:polygon(14%_0,100%_0,100%_100%,0_100%)]">
+          <Image
+            src={team}
+            alt=""
+            fill
+            sizes="(min-width: 1024px) 30rem, 100vw"
+            placeholder="blur"
+            className="object-cover"
+          />
+        </div>
+      </div>
       <ol className="grid gap-5 md:grid-cols-2 md:gap-8">
         {STRENGTHS.map(({ en, title, body }, i) => (
           <li

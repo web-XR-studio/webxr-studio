@@ -59,7 +59,7 @@ export default async function CaseStudyDetailPage({
         en="CASE STUDY"
         title="お客様事例"
         description="課題の整理からデザイン、開発、その後の運用まで。お客様と伴走して形にしたプロジェクトと、いただいた声をご紹介します。"
-        image="/about/fv-faq.webp"
+        image="/about/fv-case-study.webp"
         trail={[{ label: "お客様事例", href: "/case-study" }]}
         current={item.title}
       />
